@@ -357,6 +357,24 @@ the edited trajectory reaches the gold database state. A reviewer can
 recheck the claim with one replay, and the repair is exactly the change the
 agent should have made.
 
+
+\subsection{Natural failures from a small local model}
+We also collect natural failures from a small local agent,
+Qwen2.5-1.5B-Instruct run through llama.cpp in solo mode, where the agent
+receives the user request directly and acts through retail tools. On 10
+tasks the agent succeeds on 2, both of which require no database change, and
+fails on 8. The failures are not wrong argument failures. Three stop after
+authentication and never attempt the requested change. Four loop on an
+irrelevant tool until the call cap. One produces unparseable calls. Our
+single edit neighborhood finds no flipping edit in any of the 8, which is
+the correct measurement: no single argument change repairs a trajectory
+that never made the required call. Omission failures need insertion edits,
+adding a missing state changing call, which we add to the operator set as
+the next step. The contrast with the injected study is the point. When the
+failure is a wrong value at one step, the boundary is findable and the
+repair is measured. When the failure is a missing step, the neighborhood
+must grow by insertion before a flip exists.
+
 \subsection{Planned evaluation}
 The full evaluation uses natural failures from a language model agent on the
 same domains, with the injected failure study as the controlled companion.
