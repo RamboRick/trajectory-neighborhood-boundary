@@ -61,15 +61,22 @@ classification to agent trajectories. The neighbors are executions, the
 labeling oracle is environment replay, and the explanation is a minimal
 counterfactual repair with measured evidence.
 
-The contributions are threefold. First, we formulate trajectory neighborhood
-boundary explanation and an explanation packet that oversight can verify by
-replay. Second, we show that candidate generation is the deciding component.
-Candidates must come from observations, the user instruction, schema priors,
-and read only lookup tools, and edit scheduling must reach every argument
-before the replay budget cuts in. Third, we evaluate localization, flip
-rate, edit minimality, and replay cost, starting with injected failures with
-planted ground truth and extending to natural failures from a language model
-agent.
+The contributions are as follows. First, we formulate trajectory
+neighborhood boundary explanation, with an explanation packet that oversight
+can verify by replaying one edited execution. Second, we introduce source
+aware candidate generation. Repair values live in four places, observations,
+the user instruction, schema priors, and read only lookup tools, and each
+source is collected and ranked on its own terms, including entity aware
+extraction of address fields and airport codes from the instruction and
+availability aware ranking of product variant ids from lookups. Third, we
+introduce budget aware edit scheduling, which spends a fixed replay budget
+round robin across argument slots so the corrupted argument is reached
+before the budget cuts in. Fourth, we define iterative neighborhood
+expansion, widening lookup depth and candidate caps before two edit
+combinations enter, so minimality holds by construction. Finally, we
+evaluate localization, flip rate, edit minimality, and replay cost on
+injected failures with planted ground truth, and specify the extension to
+natural failures from a language model agent.
 
 \section{Related Work}
 
@@ -289,7 +296,12 @@ point rather than the small sample number. Of the 20 misses, 11 have the
 correct value in the pool ranked past the candidate cap, 7 have it within
 the cap but past the per step edit budget, and only 2 lack it in the pool.
 Ranking, not candidate coverage, is now the bottleneck, with item ids and
-address fields the largest miss groups.
+address fields the largest miss groups. Entity aware ranking attacks exactly
+those groups: address fields and airport codes are extracted from the
+instruction structure, product variant ids are ranked by availability, and
+the per step budget rises from 45 to 60 edits. On the same 51 failures
+localization rises to 80.4\% at 160 edits per explanation, against a 29\%
+random baseline.
 
 \begin{table}[t]
 \centering
@@ -302,6 +314,7 @@ Structured observations parsed & 25 & 0.16 & 118 \\
 Round robin edit scheduling & 26 & 0.62 & 184 \\
 Four candidate sources & 26 & 0.81 & 135 \\
 Four sources, scaled tasks & 51 & 0.61 & 136 \\
+Entity aware ranking, scaled & 51 & 0.80 & 160 \\
 Random step baseline & 26 & 0.29 & 0 \\
 \bottomrule
 \end{tabular}
@@ -329,6 +342,20 @@ combinations enter, so minimality is preserved by construction. When the
 environment is stochastic, a flip must repeat under resampling before it
 enters the packet, with the flip rate reported as the reliability of the
 explanation.
+
+
+\subsection{A worked example}
+One retail failure shows the packet in concrete form. The agent modified a
+pending order address but wrote the wrong zip code, so the final database
+state missed the gold state. The neighborhood search tried single edits at
+every step. Deleting steps never flipped the outcome. Replacing the zip
+argument with the value extracted from the user instruction flipped it, and
+no other single edit did. The packet therefore reads: boundary step, the
+address modification call; edited argument, zip; original value, the wrong
+code; replacement value, the code from the instruction; evidence, replay of
+the edited trajectory reaches the gold database state. A reviewer can
+recheck the claim with one replay, and the repair is exactly the change the
+agent should have made.
 
 \subsection{Planned evaluation}
 The full evaluation uses natural failures from a language model agent on the

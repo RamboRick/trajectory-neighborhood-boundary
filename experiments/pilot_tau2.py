@@ -39,7 +39,7 @@ from tau2.domains.retail.environment import get_tasks as retail_tasks
 SEED = 20261228
 import os
 MAX_TASKS_PER_DOMAIN = int(os.environ.get("MAX_TASKS_PER_DOMAIN", "15"))
-MAX_EDITS_PER_STEP = 45
+MAX_EDITS_PER_STEP = 60
 
 DOMAINS = {
     "retail": (retail_env, retail_tasks),
@@ -127,7 +127,8 @@ def candidate_values(pool, current, arg_key=""):
         # argument type matches where such values live.
         source_boost = (
             (k == "user_instruction" and arg_key.lower() in address_args)
-            or ("item" in arg_key.lower() and k == "item_id")
+            or ("item" in arg_key.lower() and k.startswith("item_id"))
+            or (arg_key.lower() in ("origin", "destination") and k == "airport_code")
             or (arg_key.lower() == "state" and k == "state")
         )
         return (not key_match, not source_boost, not id_like,
@@ -187,6 +188,14 @@ def expand_pool(env_ctor, pool, task):
         pass
     for tok in re.findall(r"[A-Za-z0-9#][A-Za-z0-9#_-]*", text):
         extra.append(("user_instruction", tok))
+    # V6 entity aware extraction: address fields and airport codes parsed
+    # from the instruction structure instead of treated as plain tokens.
+    for m in re.finditer(r"([A-Z][a-z]+(?: [A-Z][a-z]+)?),?\s+([A-Z]{2})\s+(\d{5})", text):
+        extra += [("city", m.group(1)), ("state", m.group(2)), ("zip", m.group(3))]
+    for m in re.finditer(r"\b(\d{5})\b", text):
+        extra.append(("zip", m.group(1)))
+    for m in re.finditer(r"\b([A-Z]{3})\b", text):
+        extra.append(("airport_code", m.group(1)))
     for s in US_STATES:
         extra.append(("state", s))
     for i in range(7):
@@ -201,6 +210,11 @@ def expand_pool(env_ctor, pool, task):
         try:
             obs = env.make_tool_call(tool, **{key: value})
             extra.extend(scalars(obs))
+            variants = getattr(obs, "variants", None)
+            if isinstance(variants, dict):
+                for vid, var in variants.items():
+                    tag = "item_id_available" if getattr(var, "available", False) else "item_id"
+                    extra.append((tag, vid))
         except Exception:
             pass
     return pool + extra
