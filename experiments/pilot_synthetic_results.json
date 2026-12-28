@@ -1,0 +1,14 @@
+{
+  "n_tasks": 300,
+  "n_steps": 6,
+  "replay_noise": 0.03,
+  "localization_accuracy": {
+    "boundary": 1.0,
+    "random": 0.1867,
+    "last_step": 0.15,
+    "most_extreme": 0.09
+  },
+  "mean_boundary_error": 0.0255,
+  "mean_minimal_edit_distance": 0.2478,
+  "mean_replays_per_explanation": 131.8
+}
