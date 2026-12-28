@@ -1,0 +1,61 @@
+retail task 78: steps=3 injected=0 flips=[0] edits=121 localized=True
+retail task 59: steps=5 injected=4 flips=[] edits=153 localized=False
+retail task 91: steps=2 injected=1 flips=[] edits=90 localized=False
+retail task 107: steps=2 injected=0 flips=[0] edits=90 localized=True
+retail task 13: steps=5 injected=4 flips=[] edits=109 localized=False
+retail task 0: steps=5 injected=4 flips=[4] edits=138 localized=True
+retail task 43: steps=5 injected=4 flips=[4] edits=138 localized=True
+retail task 101: steps=3 injected=0 flips=[0] edits=135 localized=True
+retail task 60: steps=4 injected=3 flips=[3] edits=122 localized=True
+retail task 33: steps=6 injected=5 flips=[5] edits=154 localized=True
+retail task 26: steps=8 injected=6 flips=[] edits=186 localized=False
+retail task 63: steps=7 injected=6 flips=[6] edits=170 localized=True
+retail task 104: steps=5 injected=2 flips=[] edits=225 localized=False
+retail task 97: steps=2 injected=0 flips=[] edits=90 localized=False
+retail task 109: steps=3 injected=0 flips=[0] edits=135 localized=True
+retail task 44: steps=5 injected=4 flips=[4] edits=138 localized=True
+retail task 14: steps=6 injected=4 flips=[] edits=154 localized=False
+retail task 99: steps=2 injected=0 flips=[0] edits=90 localized=True
+retail task 45: steps=5 injected=4 flips=[4] edits=138 localized=True
+retail task 29: steps=6 injected=4 flips=[] edits=183 localized=False
+retail task 98: steps=3 injected=1 flips=[1] edits=121 localized=True
+retail task 72: steps=2 injected=0 flips=[0] edits=90 localized=True
+retail task 58: steps=6 injected=5 flips=[5] edits=154 localized=True
+retail task 112: steps=3 injected=1 flips=[] edits=135 localized=False
+retail task 103: steps=4 injected=1 flips=[] edits=180 localized=False
+retail task 110: steps=3 injected=0 flips=[] edits=135 localized=False
+retail task 111: steps=3 injected=1 flips=[] edits=135 localized=False
+retail task 22: steps=7 injected=6 flips=[] edits=228 localized=False
+retail task 102: steps=3 injected=1 flips=[1] edits=135 localized=True
+retail task 71: steps=2 injected=0 flips=[0] edits=90 localized=True
+retail task 56: steps=7 injected=6 flips=[6] edits=170 localized=True
+retail task 92: steps=2 injected=1 flips=[] edits=90 localized=False
+retail task 69: steps=4 injected=3 flips=[3] edits=108 localized=True
+retail task 86: steps=2 injected=1 flips=[] edits=90 localized=False
+retail task 34: steps=6 injected=5 flips=[5] edits=154 localized=True
+retail task 27: steps=6 injected=5 flips=[5] edits=154 localized=True
+retail task 96: steps=2 injected=0 flips=[] edits=90 localized=False
+retail task 87: steps=4 injected=2 flips=[2] edits=180 localized=True
+retail task 18: steps=5 injected=4 flips=[4] edits=138 localized=True
+retail task 17: steps=6 injected=5 flips=[5] edits=154 localized=True
+airline task 18: steps=5 injected=3 flips=[3] edits=225 localized=True
+airline task 14: steps=2 injected=1 flips=[] edits=61 localized=False
+airline task 29: steps=3 injected=2 flips=[] edits=77 localized=False
+airline task 8: steps=4 injected=3 flips=[] edits=122 localized=False
+airline task 37: steps=4 injected=3 flips=[3] edits=151 localized=True
+airline task 33: steps=5 injected=4 flips=[4] edits=196 localized=True
+airline task 22: steps=3 injected=2 flips=[2] edits=106 localized=True
+airline task 17: steps=3 injected=2 flips=[2] edits=106 localized=True
+airline task 23: steps=4 injected=1 flips=[] edits=151 localized=False
+airline task 12: steps=5 injected=4 flips=[4] edits=167 localized=True
+airline task 21: steps=2 injected=1 flips=[1] edits=90 localized=True
+{
+  "n_injected_failures": 51,
+  "localization_accuracy_first_flip": 0.6078,
+  "injected_step_in_flip_set_rate": 0.6078,
+  "flip_found_rate": 0.6078,
+  "mean_flip_set_size": 0.61,
+  "mean_edits_tried": 136.1,
+  "random_baseline": 0.2909,
+  "wall_seconds": 1096.1
+}

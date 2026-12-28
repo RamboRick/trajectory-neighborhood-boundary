@@ -283,7 +283,13 @@ user instruction tokens, schema priors, and lookup tools, raises it to
 80.8\% at an average of 135 replays per explanation. The remaining failures
 are ranking failures. The correct value is in the pool but ranked too low,
 for address fields sourced from the user instruction and for variant ids
-sourced from product lookups.
+sourced from product lookups. Scaling to 51 injected failures across more
+tasks drops localization to 60.8\%, which we report as the current operating
+point rather than the small sample number. Of the 20 misses, 11 have the
+correct value in the pool ranked past the candidate cap, 7 have it within
+the cap but past the per step edit budget, and only 2 lack it in the pool.
+Ranking, not candidate coverage, is now the bottleneck, with item ids and
+address fields the largest miss groups.
 
 \begin{table}[t]
 \centering
@@ -295,6 +301,7 @@ Format ranking only & 25 & 0.16 & 78 \\
 Structured observations parsed & 25 & 0.16 & 118 \\
 Round robin edit scheduling & 26 & 0.62 & 184 \\
 Four candidate sources & 26 & 0.81 & 135 \\
+Four sources, scaled tasks & 51 & 0.61 & 136 \\
 Random step baseline & 26 & 0.29 & 0 \\
 \bottomrule
 \end{tabular}
