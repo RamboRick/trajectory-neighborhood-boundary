@@ -225,10 +225,38 @@ budget is spent on early arguments before the corrupted argument is reached.}
 \label{tab:pilot}
 \end{table}
 
+\subsection{Where the innovation sits}
+The neighborhood idea itself is inherited. The new part is what a neighbor
+is when the object is an execution. Three choices carry the method. First,
+candidate generation is source aware. A correct repair value can live in an
+observation, in the user instruction, in a schema prior, or behind a read
+only lookup, and each source needs its own collection and ranking treatment.
+Second, edits are scheduled so that a fixed replay budget is spent across
+arguments rather than down the first argument list. Third, the explanation
+is a measured flip, not a judged one. Every claim in the packet can be
+rechecked by replaying one edited trajectory.
+
+Two extensions follow naturally and we treat them as part of the design.
+When no single edit flips the outcome, the neighborhood expands iteratively:
+lookup depth increases, candidate caps widen, and only then do two edit
+combinations enter, so minimality is preserved by construction. When the
+environment is stochastic, a flip must repeat under resampling before it
+enters the packet, with the flip rate reported as the reliability of the
+explanation.
+
 \subsection{Planned evaluation}
-% TODO: natural failures from an LLM agent, baselines (LLM judge, trace
-% rubric, attribution), metrics (localization, flip rate, minimality,
-% replay cost, counterfactual simulatability), ablations.
+The full evaluation uses natural failures from a language model agent on the
+same domains, with the injected failure study as the controlled companion.
+Baselines are a random step, the last state changing step, an LLM judge that
+reads the trace, and a trace rubric localizer in the style of
+\citet{chaduvula2026features}. Metrics are localization accuracy against
+annotated failure steps, flip found rate, mean flip set size, edit
+minimality measured by candidate rank of the flipping edit, replay cost per
+explanation, and counterfactual simulatability: whether the packet predicts
+outcomes on held out edits, following \citet{karvonen2026chive}. Ablations
+remove one candidate source at a time, replace round robin scheduling with
+sequential scheduling, and replace source aware ranking with format ranking,
+which Table~\ref{tab:pilot} already previews.
 
 \section{Limitations}
 

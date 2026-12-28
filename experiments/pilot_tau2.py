@@ -37,7 +37,8 @@ from tau2.domains.retail.environment import get_environment as retail_env
 from tau2.domains.retail.environment import get_tasks as retail_tasks
 
 SEED = 20261228
-MAX_TASKS_PER_DOMAIN = 15
+import os
+MAX_TASKS_PER_DOMAIN = int(os.environ.get("MAX_TASKS_PER_DOMAIN", "15"))
 MAX_EDITS_PER_STEP = 45
 
 DOMAINS = {
@@ -114,11 +115,23 @@ def candidate_values(pool, current, arg_key=""):
             best_key[v] = k
     arg_tokens = set(arg_key.lower().split("_")) - {"id", "ids", "new"}
 
+    address_args = {"city", "state", "zip", "address1", "address2", "country"}
+
     def rank(v):
         k = best_key[v].lower()
         key_match = bool(arg_tokens & set(k.split("_"))) or arg_key.lower() in k
         id_like = k.endswith("_id") or k == "id" or "item" in k
-        return (not key_match, not id_like, shape(v) != shape(current),
+        # V4 residual failures: correct values sourced from the user
+        # instruction (address fields) or from lookup tools (variant ids)
+        # were in the pool but ranked too low. Boost those sources when the
+        # argument type matches where such values live.
+        source_boost = (
+            (k == "user_instruction" and arg_key.lower() in address_args)
+            or ("item" in arg_key.lower() and k == "item_id")
+            or (arg_key.lower() == "state" and k == "state")
+        )
+        return (not key_match, not source_boost, not id_like,
+                shape(v) != shape(current),
                 -freq[v], abs(len(str(v)) - len(str(current))))
     return sorted(best_key, key=rank)
 
