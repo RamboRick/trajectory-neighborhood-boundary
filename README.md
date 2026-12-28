@@ -27,9 +27,15 @@ most extreme 0.09；边界误差均值 0.026；每条解释平均 132 次 replay
 ### Pilot 1（进行中，2026-12-28 定 tau-bench）
 注意：原 tau-bench 仓库任务已过时，改用 tau2-bench 仓库最新版（tau3，commit 9daa383，
 2026-12-18），vendor/tau2-bench，venv 在 .venv（proxy 环境变量要 unset 才能 import）。
-- Pilot 1a（无 LLM）：gold 轨迹注入一步参数错误，邻域编辑（删步、换参数值为
-  observation 里出现过的值）replay 找翻转步，DB hash 判分。代码
-  experiments/pilot_tau2.py，retail 加 airline 各 15 条。
+- Pilot 1a（无 LLM，已跑四版）：gold 轨迹注入一步参数错误，邻域编辑 replay
+  找翻转步，DB hash 判分。代码 experiments/pilot_tau2.py。
+  v1 定位 16%（候选只按格式排）；v2 16%（observation 是 pydantic 对象没解析，
+  正确值不在池里）；v3 61.5%（解析加轮转截断）；v4 80.8%（候选来源扩到
+  observation、用户指令 token、schema 先验、只读 lookup 工具），random 基线 29%，
+  平均每条解释 135 次编辑 replay。剩余失败全是正确值在池里但排名太低
+  （state/city 来自用户指令、new_item_ids 排名 12 到 51）。
+  结果文件 experiments/pilot_tau2_results_v1 到 v3.json 和 pilot_tau2_results.json（v4）。
+  注意：注入失败不是自然失败，数字只证明管线和候选生成方向。
 - Pilot 1b（待模型）：真实 LLM agent 收自然失败轨迹。机器上无 API key，
   需他定模型和 key，或开源模型本地跑（7GB 内存，只能小模型）。
 GitHub：RamboRick 已授权 Muse 连接，repo 选择待他完成，之后代码推 private repo。

@@ -1,0 +1,311 @@
+{
+  "n_injected_failures": 25,
+  "localization_accuracy_first_flip": 0.16,
+  "injected_step_in_flip_set_rate": 0.16,
+  "flip_found_rate": 0.16,
+  "mean_flip_set_size": 0.16,
+  "mean_edits_tried": 77.7,
+  "random_baseline": 0.3093,
+  "wall_seconds": 380.5,
+  "rows": [
+    {
+      "domain": "retail",
+      "task_id": "78",
+      "n_steps": 3,
+      "injected_step": 0,
+      "flip_steps": [
+        0
+      ],
+      "edits_tried": 55,
+      "best_edit": {
+        "step": 0,
+        "tool": "modify_pending_order_address",
+        "edit": "order_id -> #W5056519"
+      },
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "59",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 103,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "91",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 55,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "107",
+      "n_steps": 2,
+      "injected_step": 0,
+      "flip_steps": [],
+      "edits_tried": 42,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "0",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 93,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "43",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 93,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "101",
+      "n_steps": 3,
+      "injected_step": 0,
+      "flip_steps": [
+        0
+      ],
+      "edits_tried": 62,
+      "best_edit": {
+        "step": 0,
+        "tool": "modify_pending_order_address",
+        "edit": "order_id -> #W4219264"
+      },
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "33",
+      "n_steps": 6,
+      "injected_step": 5,
+      "flip_steps": [],
+      "edits_tried": 108,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "99",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 59,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "29",
+      "n_steps": 6,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 123,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "98",
+      "n_steps": 3,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 79,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "1",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 82,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "112",
+      "n_steps": 3,
+      "injected_step": 1,
+      "flip_steps": [
+        1
+      ],
+      "edits_tried": 62,
+      "best_edit": {
+        "step": 1,
+        "tool": "modify_pending_order_address",
+        "edit": "order_id -> #W3730488"
+      },
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "110",
+      "n_steps": 3,
+      "injected_step": 0,
+      "flip_steps": [],
+      "edits_tried": 90,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "111",
+      "n_steps": 3,
+      "injected_step": 1,
+      "flip_steps": [
+        1
+      ],
+      "edits_tried": 62,
+      "best_edit": {
+        "step": 1,
+        "tool": "modify_pending_order_address",
+        "edit": "order_id -> #W3730488"
+      },
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "18",
+      "n_steps": 5,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 150,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "22",
+      "n_steps": 3,
+      "injected_step": 2,
+      "flip_steps": [],
+      "edits_tried": 51,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "17",
+      "n_steps": 3,
+      "injected_step": 2,
+      "flip_steps": [],
+      "edits_tried": 51,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "29",
+      "n_steps": 3,
+      "injected_step": 2,
+      "flip_steps": [],
+      "edits_tried": 56,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "8",
+      "n_steps": 4,
+      "injected_step": 3,
+      "flip_steps": [],
+      "edits_tried": 86,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "21",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 37,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "33",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 113,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "23",
+      "n_steps": 4,
+      "injected_step": 2,
+      "flip_steps": [],
+      "edits_tried": 103,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 43,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 85,
+      "best_edit": null,
+      "localized": false,
+      "in_flip_set": false
+    }
+  ]
+}

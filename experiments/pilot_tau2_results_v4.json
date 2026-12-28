@@ -1,0 +1,476 @@
+{
+  "n_injected_failures": 26,
+  "localization_accuracy_first_flip": 0.8077,
+  "injected_step_in_flip_set_rate": 0.8077,
+  "flip_found_rate": 0.8077,
+  "mean_flip_set_size": 0.81,
+  "mean_edits_tried": 134.9,
+  "random_baseline": 0.2898,
+  "wall_seconds": 535.3,
+  "rows": [
+    {
+      "domain": "retail",
+      "task_id": "78",
+      "n_steps": 3,
+      "injected_step": 0,
+      "flip_steps": [
+        0
+      ],
+      "edits_tried": 121,
+      "best_edit": {
+        "step": 0,
+        "tool": "modify_pending_order_address",
+        "edit": "state -> CA"
+      },
+      "injected_arg": "state",
+      "original_value_rank": 3,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "59",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [],
+      "edits_tried": 153,
+      "best_edit": null,
+      "injected_arg": "state",
+      "original_value_rank": 94,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "91",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [],
+      "edits_tried": 90,
+      "best_edit": null,
+      "injected_arg": "new_item_ids",
+      "original_value_rank": 51,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "107",
+      "n_steps": 2,
+      "injected_step": 0,
+      "flip_steps": [
+        0
+      ],
+      "edits_tried": 90,
+      "best_edit": {
+        "step": 0,
+        "tool": "exchange_delivered_order_items",
+        "edit": "new_item_ids -> 8106223139"
+      },
+      "injected_arg": "new_item_ids",
+      "original_value_rank": 4,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "13",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [
+        4
+      ],
+      "edits_tried": 109,
+      "best_edit": {
+        "step": 4,
+        "tool": "return_delivered_order_items",
+        "edit": "item_ids -> 6117189161"
+      },
+      "injected_arg": "item_ids",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "0",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [
+        4
+      ],
+      "edits_tried": 138,
+      "best_edit": {
+        "step": 4,
+        "tool": "exchange_delivered_order_items",
+        "edit": "new_item_ids -> 7706410293"
+      },
+      "injected_arg": "new_item_ids",
+      "original_value_rank": 4,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "43",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [
+        4
+      ],
+      "edits_tried": 138,
+      "best_edit": {
+        "step": 4,
+        "tool": "modify_user_address",
+        "edit": "zip -> 60621"
+      },
+      "injected_arg": "zip",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "101",
+      "n_steps": 3,
+      "injected_step": 0,
+      "flip_steps": [
+        0
+      ],
+      "edits_tried": 135,
+      "best_edit": {
+        "step": 0,
+        "tool": "modify_pending_order_address",
+        "edit": "order_id -> #W4219264"
+      },
+      "injected_arg": "order_id",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "60",
+      "n_steps": 4,
+      "injected_step": 3,
+      "flip_steps": [
+        3
+      ],
+      "edits_tried": 122,
+      "best_edit": {
+        "step": 3,
+        "tool": "modify_pending_order_items",
+        "edit": "new_item_ids -> 6077640618"
+      },
+      "injected_arg": "new_item_ids",
+      "original_value_rank": 8,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "33",
+      "n_steps": 6,
+      "injected_step": 5,
+      "flip_steps": [
+        5
+      ],
+      "edits_tried": 154,
+      "best_edit": {
+        "step": 5,
+        "tool": "modify_user_address",
+        "edit": "state -> WA"
+      },
+      "injected_arg": "state",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "26",
+      "n_steps": 8,
+      "injected_step": 6,
+      "flip_steps": [
+        6
+      ],
+      "edits_tried": 186,
+      "best_edit": {
+        "step": 6,
+        "tool": "return_delivered_order_items",
+        "edit": "item_ids -> 7602931732"
+      },
+      "injected_arg": "item_ids",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "retail",
+      "task_id": "63",
+      "n_steps": 7,
+      "injected_step": 6,
+      "flip_steps": [],
+      "edits_tried": 170,
+      "best_edit": null,
+      "injected_arg": "new_item_ids",
+      "original_value_rank": 12,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "104",
+      "n_steps": 5,
+      "injected_step": 2,
+      "flip_steps": [],
+      "edits_tried": 225,
+      "best_edit": null,
+      "injected_arg": "city",
+      "original_value_rank": 176,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "97",
+      "n_steps": 2,
+      "injected_step": 0,
+      "flip_steps": [],
+      "edits_tried": 90,
+      "best_edit": null,
+      "injected_arg": "state",
+      "original_value_rank": 30,
+      "localized": false,
+      "in_flip_set": false
+    },
+    {
+      "domain": "retail",
+      "task_id": "109",
+      "n_steps": 3,
+      "injected_step": 0,
+      "flip_steps": [
+        0
+      ],
+      "edits_tried": 135,
+      "best_edit": {
+        "step": 0,
+        "tool": "modify_pending_order_address",
+        "edit": "order_id -> #W1603792"
+      },
+      "injected_arg": "order_id",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "17",
+      "n_steps": 3,
+      "injected_step": 2,
+      "flip_steps": [
+        2
+      ],
+      "edits_tried": 106,
+      "best_edit": {
+        "step": 2,
+        "tool": "update_reservation_baggages",
+        "edit": "total_baggages -> 3"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 6,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "23",
+      "n_steps": 4,
+      "injected_step": 3,
+      "flip_steps": [
+        3
+      ],
+      "edits_tried": 151,
+      "best_edit": {
+        "step": 3,
+        "tool": "book_reservation",
+        "edit": "total_baggages -> 0"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "21",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [
+        1
+      ],
+      "edits_tried": 90,
+      "best_edit": {
+        "step": 1,
+        "tool": "update_reservation_baggages",
+        "edit": "total_baggages -> 2"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 8,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "37",
+      "n_steps": 4,
+      "injected_step": 3,
+      "flip_steps": [
+        3
+      ],
+      "edits_tried": 151,
+      "best_edit": {
+        "step": 3,
+        "tool": "update_reservation_flights",
+        "edit": "payment_id -> credit_card_9074831"
+      },
+      "injected_arg": "payment_id",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "14",
+      "n_steps": 2,
+      "injected_step": 1,
+      "flip_steps": [
+        1
+      ],
+      "edits_tried": 61,
+      "best_edit": {
+        "step": 1,
+        "tool": "book_reservation",
+        "edit": "total_baggages -> 0"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "18",
+      "n_steps": 5,
+      "injected_step": 3,
+      "flip_steps": [
+        3
+      ],
+      "edits_tried": 225,
+      "best_edit": {
+        "step": 3,
+        "tool": "update_reservation_flights",
+        "edit": "payment_id -> gift_card_6847880"
+      },
+      "injected_arg": "payment_id",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "29",
+      "n_steps": 3,
+      "injected_step": 2,
+      "flip_steps": [
+        2
+      ],
+      "edits_tried": 77,
+      "best_edit": {
+        "step": 2,
+        "tool": "book_reservation",
+        "edit": "origin -> DTW"
+      },
+      "injected_arg": "origin",
+      "original_value_rank": 5,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "12",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [
+        4
+      ],
+      "edits_tried": 167,
+      "best_edit": {
+        "step": 4,
+        "tool": "update_reservation_baggages",
+        "edit": "total_baggages -> 2"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "33",
+      "n_steps": 5,
+      "injected_step": 4,
+      "flip_steps": [
+        4
+      ],
+      "edits_tried": 196,
+      "best_edit": {
+        "step": 4,
+        "tool": "update_reservation_baggages",
+        "edit": "total_baggages -> 2"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 10,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "8",
+      "n_steps": 4,
+      "injected_step": 3,
+      "flip_steps": [
+        3
+      ],
+      "edits_tried": 122,
+      "best_edit": {
+        "step": 3,
+        "tool": "book_reservation",
+        "edit": "total_baggages -> 0"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 0,
+      "localized": true,
+      "in_flip_set": true
+    },
+    {
+      "domain": "airline",
+      "task_id": "22",
+      "n_steps": 3,
+      "injected_step": 2,
+      "flip_steps": [
+        2
+      ],
+      "edits_tried": 106,
+      "best_edit": {
+        "step": 2,
+        "tool": "update_reservation_baggages",
+        "edit": "total_baggages -> 3"
+      },
+      "injected_arg": "total_baggages",
+      "original_value_rank": 6,
+      "localized": true,
+      "in_flip_set": true
+    }
+  ]
+}

@@ -38,7 +38,7 @@ from tau2.domains.retail.environment import get_tasks as retail_tasks
 
 SEED = 20261228
 MAX_TASKS_PER_DOMAIN = 15
-MAX_EDITS_PER_STEP = 30
+MAX_EDITS_PER_STEP = 45
 
 DOMAINS = {
     "retail": (retail_env, retail_tasks),
@@ -61,17 +61,28 @@ def replay(env_ctor, actions):
     return env.get_db_hash(), observations, errors
 
 
-def scalars(obj, out=None):
+def scalars(obj, out=None, key=""):
+    """Collect (key_context, value) pairs from nested observations.
+
+    Observations may be JSON strings; parse them so key context survives.
+    """
     if out is None:
         out = []
+    if hasattr(obj, "model_dump"):
+        obj = obj.model_dump()
+    if isinstance(obj, str) and obj[:1] in "{[":
+        try:
+            obj = json.loads(obj)
+        except Exception:
+            pass
     if isinstance(obj, dict):
-        for v in obj.values():
-            scalars(v, out)
+        for k, v in obj.items():
+            scalars(v, out, str(k))
     elif isinstance(obj, (list, tuple)):
         for v in obj:
-            scalars(v, out)
+            scalars(v, out, key)
     elif isinstance(obj, (str, int, float, bool)) and obj not in ("", None):
-        out.append(obj)
+        out.append((key, obj))
     return out
 
 
@@ -84,17 +95,32 @@ def shape(v):
     return re.sub(r"[0-9]", "9", re.sub(r"[A-Za-z]", "a", s))[:24]
 
 
-def candidate_values(pool, current):
-    """Same type pool values, most format-similar first."""
-    seen, cands = set(), []
-    for v in pool:
-        if type(v) is not type(current) or v == current or v in seen:
+def candidate_values(pool, current, arg_key=""):
+    """Same type pool values ranked by plausibility for this argument.
+
+    Ranking signals, strongest first: value seen under a key matching the
+    argument name, value seen under an id-like key, format match with the
+    current value, frequency in observations. Pilot 1a v1 ranked by format
+    alone and found flips in only 16% of cases, because id pools are huge
+    and the correct value was usually past the candidate cap.
+    """
+    from collections import Counter
+    freq = Counter(v for _, v in pool)
+    best_key = {}
+    for k, v in pool:
+        if type(v) is not type(current) or v == current:
             continue
-        seen.add(v)
-        cands.append(v)
-    cands.sort(key=lambda v: (shape(v) != shape(current),
-                              abs(len(str(v)) - len(str(current)))))
-    return cands
+        if v not in best_key or len(k) > len(best_key[v]):
+            best_key[v] = k
+    arg_tokens = set(arg_key.lower().split("_")) - {"id", "ids", "new"}
+
+    def rank(v):
+        k = best_key[v].lower()
+        key_match = bool(arg_tokens & set(k.split("_"))) or arg_key.lower() in k
+        id_like = k.endswith("_id") or k == "id" or "item" in k
+        return (not key_match, not id_like, shape(v) != shape(current),
+                -freq[v], abs(len(str(v)) - len(str(current))))
+    return sorted(best_key, key=rank)
 
 
 def arg_slots(arguments):
@@ -119,25 +145,95 @@ def apply_edit(actions, step, key, index, value):
     return edited
 
 
-def explain(env_ctor, actions, gold_hash, pool):
-    """Neighborhood search. Returns (flip_steps, edits_tried, best_edit)."""
-    flip_steps, edits, best = [], 0, None
+US_STATES = "AL AK AZ AR CA CO CT DE FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY DC".split()
+
+LOOKUP_TOOLS = {
+    "product_id": "get_product_details",
+    "order_id": "get_order_details",
+    "user_id": "get_user_details",
+    "reservation_id": "get_reservation_details",
+}
+
+
+def expand_pool(env_ctor, pool, task):
+    """Add candidate sources beyond trajectory observations.
+
+    V3 failures were all cases where the correct value was not in the
+    observation pool at all: it came from the user instruction (a new
+    address state, a baggage count), from a small integer range, or from a
+    lookup the agent could have run (product variants for an exchange).
+    Neighborhood generation therefore draws from four sources: observations,
+    user instruction tokens, schema priors (state codes, small ints), and
+    read only lookup tools keyed by ids already in the trajectory.
+    """
+    extra = []
+    text = ""
+    try:
+        text = task.user_scenario.instructions.model_dump_json()
+    except Exception:
+        pass
+    for tok in re.findall(r"[A-Za-z0-9#][A-Za-z0-9#_-]*", text):
+        extra.append(("user_instruction", tok))
+    for s in US_STATES:
+        extra.append(("state", s))
+    for i in range(7):
+        extra.append(("count", i))
+    env = env_ctor()
+    seen = set()
+    for key, value in list(pool):
+        tool = LOOKUP_TOOLS.get(key)
+        if not tool or not isinstance(value, str) or (tool, value) in seen:
+            continue
+        seen.add((tool, value))
+        try:
+            obs = env.make_tool_call(tool, **{key: value})
+            extra.extend(scalars(obs))
+        except Exception:
+            pass
+    return pool + extra
+
+
+def _replay_job(job):
+    domain, edited = job
+    h, _, _ = replay(DOMAINS[domain][0], edited)
+    return h
+
+
+def explain(domain, actions, gold_hash, pool):
+    """Neighborhood search. Returns (flip_steps, edits_tried, best_edit).
+
+    All candidate edits are generated first, then replayed in parallel.
+    Edits tried therefore counts the full neighborhood, not an early stop.
+    """
+    from concurrent.futures import ProcessPoolExecutor
+    jobs, meta = [], []
     for step in range(len(actions)):
-        step_edits = [(None, None, None)]  # delete step
+        # Round robin across argument slots so every argument gets its top
+        # candidates tried before the per step cap cuts in. V2 appended all
+        # candidates of the first argument first, so later arguments (often
+        # the corrupted one) were never reached.
+        per_slot = []
         for key, index, value in arg_slots(actions[step]["arguments"]):
-            for cand in candidate_values(pool, value)[:12]:
-                step_edits.append((key, index, cand))
+            per_slot.append([(key, index, cand)
+                             for cand in candidate_values(pool, value, key)[:15]])
+        step_edits = [(None, None, None)]  # delete step
+        for i in range(15):
+            for slot in per_slot:
+                if i < len(slot):
+                    step_edits.append(slot[i])
         for key, index, cand in step_edits[:MAX_EDITS_PER_STEP]:
-            edited = apply_edit(actions, step, key, index, cand)
-            h, _, _ = replay(env_ctor, edited)
-            edits += 1
-            if h == gold_hash:
-                flip_steps.append(step)
-                if best is None:
-                    best = {"step": step, "tool": actions[step]["name"],
-                            "edit": "delete" if key is None else f"{key} -> {cand}"}
-                break  # one flip per step is enough for localization
-    return flip_steps, edits, best
+            jobs.append((domain, apply_edit(actions, step, key, index, cand)))
+            meta.append((step, key, cand))
+    with ProcessPoolExecutor(max_workers=4) as ex:
+        hashes = list(ex.map(_replay_job, jobs))
+    flip_steps, best = [], None
+    for (step, key, cand), h in zip(meta, hashes):
+        if h == gold_hash and step not in flip_steps:
+            flip_steps.append(step)
+            if best is None:
+                best = {"step": step, "tool": actions[step]["name"],
+                        "edit": "delete" if key is None else f"{key} -> {cand}"}
+    return flip_steps, len(jobs), best
 
 
 def main():
@@ -173,13 +269,13 @@ def main():
                 slots = list(arg_slots(actions[step]["arguments"]))
                 rng.shuffle(slots)
                 for key, index, value in slots:
-                    cands = [c for c in candidate_values(pool, value)
+                    cands = [c for c in candidate_values(pool, value, key)
                              if shape(c) == shape(value)][:8]
                     for cand in cands:
                         failed = apply_edit(actions, step, key, index, cand)
                         h, obs, err = replay(env_ctor, failed)
                         if h != gold_hash and err == 0:
-                            injected = (step, failed, obs)
+                            injected = (step, failed, obs, key, value, cand)
                             break
                     if injected:
                         break
@@ -187,13 +283,16 @@ def main():
                     break
             if not injected:
                 continue
-            step, failed, obs = injected
-            failed_pool = scalars(obs) + scalars([a["arguments"] for a in failed])
-            flips, edits, best = explain(env_ctor, failed, gold_hash, failed_pool)
+            step, failed, obs, inj_key, inj_orig, inj_cand = injected
+            failed_pool = expand_pool(env_ctor, scalars(obs) + scalars([a["arguments"] for a in failed]), task)
+            ranked = candidate_values(failed_pool, inj_cand, inj_key)
+            orig_rank = ranked.index(inj_orig) if inj_orig in ranked else None
+            flips, edits, best = explain(domain, failed, gold_hash, failed_pool)
             rows.append({
                 "domain": domain, "task_id": str(task.id),
                 "n_steps": len(actions), "injected_step": step,
                 "flip_steps": flips, "edits_tried": edits, "best_edit": best,
+                "injected_arg": inj_key, "original_value_rank": orig_rank,
                 "localized": bool(flips) and flips[0] == step,
                 "in_flip_set": step in flips,
             })
