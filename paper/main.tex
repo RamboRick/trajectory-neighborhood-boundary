@@ -4,6 +4,10 @@
 \usepackage{booktabs}
 \usepackage{amsmath}
 \usepackage{natbib}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
 
 \title{Where the Trajectory Flips: Neighborhood Boundary Explanations for LLM Agent Failures}
 \author{Fanghao Song}
@@ -123,7 +127,50 @@ structured edits to tool arguments, observations, and steps, and labeled by
 environment replay rather than by a classifier. The local boundary is then a
 set of minimal edits that flip the task outcome.
 
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lcccc}
+\toprule
+Approach & Unit & Evidence & Names the step & Gives a repair \\
+\midrule
+Feature attribution & prediction & scores & no & no \\
+Trace rubric & trajectory & judged labels & partly & no \\
+LLM judge & trajectory & judged text & partly & suggested \\
+Simulation explanation & trajectory & simulated runs & partly & suggested \\
+Ours & trajectory & measured replay & yes & measured flip \\
+\bottomrule
+\end{tabular}
+\caption{Summary of explanation approaches for agent failures. Ours is the
+only one whose repair claim is verified by replaying the edited execution.}
+\label{tab:summary}
+\end{table}
+
 \section{Method}
+
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=7mm, box/.style={draw, rounded corners, align=center, font=\small, inner sep=4pt}, arr/.style={-{Stealth}, thick}]
+\node[box] (fail) {Failed\\trajectory};
+\node[box, right=of fail] (cand) {Candidate generation\\observations, instruction,\\schema priors, lookups};
+\node[box, right=of cand] (edit) {Neighborhood edits\\one step at a time,\\round robin scheduling};
+\node[box, below=of edit] (replay) {Replay in\\environment};
+\node[box, left=of replay] (flip) {Outcome\\flips?};
+\node[box, left=of flip] (packet) {Explanation packet\\step, edit,\\replay evidence};
+\draw[arr] (fail) -- (cand);
+\draw[arr] (cand) -- (edit);
+\draw[arr] (edit) -- (replay);
+\draw[arr] (replay) -- (flip);
+\draw[arr] (flip) -- node[above, font=\small]{yes} (packet);
+\draw[arr] (flip.north) |- node[right, font=\small]{no, expand neighborhood} (edit.east);
+\end{tikzpicture}
+\caption{Workflow. A failed trajectory is edited one step at a time, each
+edit is replayed, and the smallest flipping edit becomes the explanation.
+When no edit flips, the neighborhood expands before two edit combinations
+are considered.}
+\label{fig:workflow}
+\end{figure}
 
 \subsection{Problem setup}
 A trajectory $\tau = (a_1, o_1, \ldots, a_n, o_n)$ is a sequence of tool
@@ -175,6 +222,38 @@ the rank of their best flipping candidate, which favors steps where a
 plausible small change suffices. The cost of an explanation is the number of
 replays, which we report alongside accuracy. Replays are independent and
 parallelize directly.
+
+
+\begin{algorithm}[t]
+\caption{Trajectory neighborhood boundary explanation}
+\label{alg:main}
+\begin{algorithmic}[1]
+\Require failed trajectory $\tau$, environment replay, outcome check $y$, edit budget $B$
+\Ensure explanation packet or no flip found
+\State pool $\gets$ values from observations with key context
+\State pool $\gets$ pool $\cup$ user instruction tokens
+\State pool $\gets$ pool $\cup$ schema priors (state codes, small counts)
+\State pool $\gets$ pool $\cup$ read only lookup results for ids in $\tau$
+\For{each step $a_i$ in $\tau$}
+  \For{each argument slot of $a_i$}
+    \State rank candidates for the slot by key match, source, format, frequency
+  \EndFor
+\EndFor
+\State edits $\gets$ step deletions and single argument replacements,
+  scheduled round robin across slots, capped by $B$ per step
+\For{each edit $e$ in edits, in parallel}
+  \State $\tau' \gets$ apply $e$ to $\tau$; replay $\tau'$ in a fresh environment
+  \If{$y(\tau') = 1$}
+    \State record $e$ as a flipping edit at its step
+  \EndIf
+\EndFor
+\If{no flipping edit}
+  \State expand lookup depth and candidate caps, then repeat; report no flip if still none
+\EndIf
+\State \Return boundary steps ranked by best flipping candidate rank, with
+  the edited argument, original and replacement values, and replay evidence
+\end{algorithmic}
+\end{algorithm}
 
 This design extends generated neighborhood boundary identification
 \citep{zeng2021verbatim} from input space to execution space. The neighbors
