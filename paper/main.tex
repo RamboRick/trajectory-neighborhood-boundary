@@ -28,7 +28,44 @@ helps predict outcomes on held out counterfactual edits.
 \end{abstract}
 
 \section{Introduction}
-% TODO: motivate with a concrete failed trajectory, state the gap, list contributions.
+
+An agent that books the wrong flight or exchanges an order for the wrong
+variant still produces a long, plausible looking trajectory. The final label
+says the task failed. It does not say which step made failure inevitable, or
+what the agent should have done instead at that step. For oversight, that is
+the information that matters. A reviewer deciding whether to trust, retrain,
+or constrain an agent needs a local, checkable account of one failure, not a
+global score.
+
+Existing tools give partial accounts. Feature attribution explains single
+predictions and degrades on execution level failures
+\citep{chaduvula2026features}. Trace rubrics name the kind of breakdown, such
+as a state tracking inconsistency, but do not identify the minimal repair.
+Faithfulness audits test whether stated reasons drive behavior
+\citep{khanzadeh2026ariadne,karvonen2026chive}, which is a different question
+from locating the step where the outcome flipped. Simulation based
+explanations synthesize what might have happened \citep{gyevnar2026axis},
+while an executable environment can measure it.
+
+We take the measurement route. Given a failed trajectory, we generate a
+neighborhood of nearby executions by editing one step at a time, replay each
+edit in the environment, and report the smallest reliable edit that flips
+failure to success. The boundary step, the edited argument, and the flip
+point together form the explanation. This extends generated neighborhood
+boundary identification \citep{zeng2021verbatim,guidotti2018lore} from static
+classification to agent trajectories. The neighbors are executions, the
+labeling oracle is environment replay, and the explanation is a minimal
+counterfactual repair with measured evidence.
+
+The contributions are threefold. First, we formulate trajectory neighborhood
+boundary explanation and an explanation packet that oversight can verify by
+replay. Second, we show that candidate generation is the deciding component.
+Candidates must come from observations, the user instruction, schema priors,
+and read only lookup tools, and edit scheduling must reach every argument
+before the replay budget cuts in. Third, we evaluate localization, flip
+rate, edit minimality, and replay cost, starting with injected failures with
+planted ground truth and extending to natural failures from a language model
+agent.
 
 \section{Related Work}
 
@@ -194,10 +231,27 @@ budget is spent on early arguments before the corrupted argument is reached.}
 % replay cost, counterfactual simulatability), ablations.
 
 \section{Limitations}
-% TODO: replay access, stochastic environments, edit validity, cost.
+
+The method needs replay access to the environment, or a faithful simulator,
+and an outcome check that can label edited executions. In stochastic
+environments a single replay is weak evidence, so flips need repeated
+verification and a reliability threshold. Single edits cannot express
+failures that need two coordinated changes, and some flipping edits may be
+valid executions that no reasonable agent would produce, so candidate
+plausibility remains part of the explanation quality. Replay cost grows with
+trajectory length and argument count. Screening candidates before full
+replay, and caching environment states, are the natural cost controls.
 
 \section{Conclusion}
-% TODO.
+
+A failed agent trajectory contains its own explanation, if we can search the
+neighborhood around it and measure which small change flips the outcome.
+Trajectory neighborhood boundary explanation turns that search into a
+verifiable packet: the step, the edit, and the replay evidence. Our
+preliminary study shows the search works when candidate generation draws
+from every source an auditor can access, and fails in instructive ways when
+it does not. The next step is natural failures, where the boundary is not
+planted and the explanation has to earn its keep.
 
 \bibliographystyle{plainnat}
 \bibliography{references}
