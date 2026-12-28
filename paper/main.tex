@@ -87,13 +87,111 @@ environment replay rather than by a classifier. The local boundary is then a
 set of minimal edits that flip the task outcome.
 
 \section{Method}
-% TODO: formalize trajectory, edit operators, neighborhood generation,
-% replay labeling, boundary identification, explanation packet.
+
+\subsection{Problem setup}
+A trajectory $\tau = (a_1, o_1, \ldots, a_n, o_n)$ is a sequence of tool
+calls $a_i$ and observations $o_i$ produced by an agent in an environment.
+Each tool call has a tool name and a set of arguments. The environment
+provides an outcome function $y(\tau) \in \{0, 1\}$ that labels a replayed
+trajectory as success or failure. In our benchmark setting the outcome is a
+database state check. The agent trajectory of interest has failed, so
+$y(\tau) = 0$. Our goal is an explanation that names the step responsible
+for the failure and the smallest change at that step that would have flipped
+the outcome.
+
+\subsection{Trajectory neighborhood}
+We generate a neighborhood $\mathcal{N}(\tau)$ of nearby executions with
+single edit operators. An edit either deletes one step, or replaces one
+argument value, including one element of a list argument, with a candidate
+value of the same type. Single edits keep the explanation minimal and make
+the boundary readable. A step is on the boundary when at least one single
+edit at that step flips the outcome. The explanation packet reports the
+boundary step, the tool, the edited argument, the original and replacement
+values, and the replay evidence that the edit flips the outcome.
+
+The hard part is candidate generation. The space of possible argument values
+is large, and most values are implausible. We draw candidates from four
+sources that an agent or an auditor could access without seeing the answer.
+First, values that appear in the trajectory observations, kept with the key
+context under which they appeared. Second, tokens from the user instruction,
+since requested values such as a new address or a baggage count often appear
+only there. Third, schema priors, such as state codes and small integer
+ranges for count arguments. Fourth, read only lookup tools keyed by ids
+already present in the trajectory, for example product details for a product
+id in an order, which surface variant ids that never appeared in the
+original run.
+
+Candidates for an argument are ranked before replay. A candidate seen under
+a key matching the argument name ranks first, followed by candidates seen
+under id like keys, format match with the current value, and frequency in
+the observations. Edits are scheduled round robin across argument slots, so
+every argument gets its top candidates tried before a per step edit budget
+cuts in. Both choices matter in practice, as Section 4 shows.
+
+\subsection{Boundary identification by replay}
+Each edited trajectory is replayed in a fresh copy of the environment and
+labeled by the outcome function. Replay replaces plausibility judgment with
+measured evidence. An edit that flips the outcome is a counterfactual
+witness, and the set of steps with a flipping edit is the identified
+boundary. When several steps flip, we report the full set and rank steps by
+the rank of their best flipping candidate, which favors steps where a
+plausible small change suffices. The cost of an explanation is the number of
+replays, which we report alongside accuracy. Replays are independent and
+parallelize directly.
+
+This design extends generated neighborhood boundary identification
+\citep{zeng2021verbatim} from input space to execution space. The neighbors
+are executions rather than inputs, the labeling oracle is environment replay
+rather than a classifier, and the boundary is a set of minimal edits rather
+than a region in feature space.
 
 \section{Experiments}
-% TODO: benchmark and model choice, failure annotation, baselines,
-% metrics (localization, boundary error, minimality, replay cost,
-% counterfactual simulatability), ablations.
+
+\subsection{Preliminary study with injected failures}
+We first validate the pipeline on the retail and airline domains of the
+current $\tau$-bench release \citep{yao2024taubench}, where success is a
+final database state check. For each task we take the gold tool trajectory,
+inject one failure by corrupting one argument of a state changing step with
+a plausible wrong value, and ask the method to localize the corrupted step
+without access to the gold trajectory. This is a pipeline study with planted
+ground truth, not a substitute for natural agent failures, which we collect
+next with a language model agent.
+
+Table~\ref{tab:pilot} shows four iterations on the same protocol. Ranking
+candidates by format alone localizes 16\% of failures, below the 29\%
+random baseline, because id pools are large and the correct value usually
+falls past the candidate cap. Parsing structured observations so their
+values enter the pool, and scheduling edits round robin across arguments,
+raises localization to 61.5\%. Adding the remaining candidate sources,
+user instruction tokens, schema priors, and lookup tools, raises it to
+80.8\% at an average of 135 replays per explanation. The remaining failures
+are ranking failures. The correct value is in the pool but ranked too low,
+for address fields sourced from the user instruction and for variant ids
+sourced from product lookups.
+
+\begin{table}[t]
+\centering
+\begin{tabular}{lccc}
+\toprule
+Candidate generation & Failures & Localization & Edits per explanation \\
+\midrule
+Format ranking only & 25 & 0.16 & 78 \\
+Structured observations parsed & 25 & 0.16 & 118 \\
+Round robin edit scheduling & 26 & 0.62 & 184 \\
+Four candidate sources & 26 & 0.81 & 135 \\
+Random step baseline & 26 & 0.29 & 0 \\
+\bottomrule
+\end{tabular}
+\caption{Injected failure localization on retail and airline tasks. Each row
+adds one component. The second row alone does not help because the edit
+budget is spent on early arguments before the corrupted argument is reached.}
+\label{tab:pilot}
+\end{table}
+
+\subsection{Planned evaluation}
+% TODO: natural failures from an LLM agent, baselines (LLM judge, trace
+% rubric, attribution), metrics (localization, flip rate, minimality,
+% replay cost, counterfactual simulatability), ablations.
 
 \section{Limitations}
 % TODO: replay access, stochastic environments, edit validity, cost.
