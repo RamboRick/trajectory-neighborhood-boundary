@@ -57,3 +57,24 @@ GitHub：RamboRick 已授权 Muse 连接，repo 选择待他完成，之后代�
 - paper/main.tex：论文骨架，related work 已写第一版。
 - paper/references.bib：8 条已核实引用。
 - experiments/pilot_synthetic.py：pilot 0 代码和结果 json。
+
+## Framework API
+
+The method is packaged as the `tnb` framework. Plug in any environment
+that can replay a trajectory and label the outcome:
+
+```python
+from tnb import Explainer, Step
+
+class MyEnv:
+    def replay(self, actions):   # actions: list of (tool, arguments)
+        ...                      # return True when the run succeeds
+    def lookup(self, identifier):  # optional, read only
+        ...
+
+packet = Explainer(MyEnv()).explain(failed_steps, instruction)
+print(packet.summary())
+```
+
+Modules: `CandidateGenerator`, `EditScheduler`, `ReplayEngine`,
+`Explainer`. Runnable example: `examples/quickstart.py`.
