@@ -1,0 +1,15 @@
+{'domain': 'retail', 'task_id': '0', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '1', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '5', 'dropped_tool': 'return_delivered_order_items', 'candidates_tried': 712, 'flip_found': True, 'flip_tool': 'return_delivered_order_items'}
+{'domain': 'retail', 'task_id': '6', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '7', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '8', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '9', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '11', 'dropped_tool': 'return_delivered_order_items', 'candidates_tried': 712, 'flip_found': True, 'flip_tool': 'return_delivered_order_items'}
+{'domain': 'retail', 'task_id': '13', 'dropped_tool': 'return_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '14', 'dropped_tool': 'return_delivered_order_items', 'candidates_tried': 712, 'flip_found': True, 'flip_tool': 'return_delivered_order_items'}
+{'domain': 'retail', 'task_id': '15', 'dropped_tool': 'modify_pending_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '17', 'dropped_tool': 'modify_pending_order_address', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '18', 'dropped_tool': 'exchange_delivered_order_items', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}
+{'domain': 'retail', 'task_id': '19', 'dropped_tool': 'return_delivered_order_items', 'candidates_tried': 712, 'flip_found': True, 'flip_tool': 'return_delivered_order_items'}
+{'domain': 'retail', 'task_id': '22', 'dropped_tool': 'modify_user_address', 'candidates_tried': 712, 'flip_found': False, 'flip_tool': None}

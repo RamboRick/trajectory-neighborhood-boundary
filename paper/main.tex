@@ -1,5 +1,4 @@
-\documentclass[11pt]{article}
-\usepackage[margin=1in]{geometry}
+\documentclass[runningheads]{llncs}
 \usepackage{hyperref}
 \usepackage{booktabs}
 \usepackage{amsmath}
@@ -11,7 +10,8 @@
 
 \title{Where the Trajectory Flips: Neighborhood Boundary Explanations for LLM Agent Failures}
 \author{Fanghao Song}
-\date{\today}
+\institute{Independent Researcher}
+
 
 \begin{document}
 \maketitle
@@ -29,6 +29,8 @@ static classification to agentic systems, where the unit of explanation is a
 trajectory rather than a single prediction. We evaluate failure localization,
 boundary accuracy, edit minimality, replay cost, and whether the explanation
 helps predict outcomes on held out counterfactual edits.
+
+\keywords{Explainable AI \and LLM agents \and counterfactual explanation \and failure localization}
 \end{abstract}
 
 \section{Introduction}
@@ -375,6 +377,21 @@ failure is a wrong value at one step, the boundary is findable and the
 repair is measured. When the failure is a missing step, the neighborhood
 must grow by insertion before a flip exists.
 
+
+\subsection{Insertion edits for omission failures}
+The local model failures motivate an insertion operator. We test it in
+controlled form by deleting one state changing step from a gold retail
+trajectory, then searching single inserted calls. Every state changing tool
+is a candidate, arguments are filled from the ranked pool, combinations are
+ranked by total candidate rank with a per tool quota, and each inserted
+trajectory is replayed. On 15 omission failures the search finds a flipping
+insertion in 4 cases, all of them return calls whose arguments are a single
+order id and item list. Exchange and address modifications, which need
+several coordinated argument values, are not repaired by one ranked
+combination within the budget. Insertion therefore extends the neighborhood
+in the right direction and also shows its limit: omission repair is a
+combinatorial argument problem, not only a missing tool problem.
+
 \subsection{Planned evaluation}
 The full evaluation uses natural failures from a language model agent on the
 same domains, with the injected failure study as the controlled companion.
@@ -388,6 +405,34 @@ outcomes on held out edits, following \citet{karvonen2026chive}. Ablations
 remove one candidate source at a time, replace round robin scheduling with
 sequential scheduling, and replace source aware ranking with format ranking,
 which Table~\ref{tab:pilot} already previews.
+
+
+\subsection{Cost and complexity}
+The replay count is bounded by the product of trajectory length and the per
+step edit budget, and each replay costs one fresh environment construction
+plus one pass over the edited trajectory. In our study that is roughly a
+tenth of a second per replay on commodity hardware, and replays are
+independent, so wall clock time divides by the number of workers. Three
+controls keep cost predictable. Candidate caps bound the neighborhood before
+replay. Round robin scheduling spends the budget where it can flip the
+outcome rather than where arguments happen to sit. Screening can reject
+edits whose tool call errors before the full trajectory replays. The
+explanation packet itself is constant size, which matters for oversight
+interfaces that must render many failures.
+
+\subsection{Threats to validity}
+Injected failures have planted ground truth, which makes localization
+measurable and also makes the study optimistic. A corrupted argument is a
+clean single step fault, while natural failures mix omission, loops, and
+misunderstanding, as the local model study shows. The database hash outcome
+is exact and also narrow. It says nothing about whether the agent
+communicated well, only whether the final state matches. Candidate pools
+draw on the user instruction and lookup tools, which an auditor in a
+deployed system may or may not be allowed to query. We treat that access as
+part of the method statement rather than assuming it silently. Finally, a
+flipping edit proves a repair exists in the neighborhood. It does not prove
+the agent could have found that repair from its own information at that
+step, and packets should be read with that distinction in mind.
 
 \section{Limitations}
 
