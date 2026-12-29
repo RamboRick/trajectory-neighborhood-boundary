@@ -36,8 +36,8 @@ the environment, and edits are scheduled round robin across arguments so
 a fixed replay budget covers each step. The smallest edit that flips
 failure to success identifies the boundary step, and the edited argument
 with its original and replacement values forms the explanation, which one
-replay can verify. On 51 injected failures in the retail and airline
-domains of $\tau$-bench, the method localizes the failing step with 80\%
+replay can verify. On 57 injected failures covering every eligible retail and airline
+task in $\tau$-bench, the method localizes the failing step with 79\%
 accuracy, compared with a 29\% random baseline, using about 150 replays
 per failure. A study with a small local model shows where the method
 stops. Failures caused by a missing action need insertion edits, which
@@ -399,7 +399,10 @@ those groups: address fields and airport codes are extracted from the
 instruction structure, product variant ids are ranked by availability, and
 the per step budget rises from 45 to 60 edits. On the same 51 failures
 localization rises to 80.4\% at 160 edits per explanation, against a 29\%
-random baseline.
+random baseline. Running every eligible task in both domains, 46 retail
+and 11 airline failures, gives 78.9\% localization at 159 edits per
+explanation, so the scaled result holds on the full eligible set rather
+than a sample.
 
 \begin{table}[t]
 \centering
@@ -413,6 +416,7 @@ Round robin edit scheduling & 26 & 0.62 & 184 \\
 Four candidate sources & 26 & 0.81 & 135 \\
 Four sources, scaled tasks & 51 & 0.61 & 136 \\
 Entity aware ranking, scaled & 51 & 0.80 & 160 \\
+Entity aware, all eligible tasks & 57 & 0.79 & 159 \\
 Random step baseline & 26 & 0.29 & 0 \\
 \bottomrule
 \end{tabular}
