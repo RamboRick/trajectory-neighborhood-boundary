@@ -1,16 +1,21 @@
-\documentclass[runningheads]{llncs}
+\documentclass{llncs}
 \usepackage{hyperref}
 \usepackage{booktabs}
 \usepackage{amsmath}
-\usepackage{natbib}
+\usepackage[numbers]{natbib}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning}
+\usepackage{xcolor}
+\definecolor{cRed}{HTML}{C0392B}
+\definecolor{cBlue}{HTML}{2F5D8A}
+\definecolor{cGreen}{HTML}{2E7D52}
+\definecolor{cGrey}{HTML}{5D6D7E}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 
 \title{Where the Trajectory Flips: Neighborhood Boundary Explanations for LLM Agent Failures}
 \author{Fanghao Song}
-\institute{Independent Researcher}
+\institute{Ohio University}
 
 
 \begin{document}
@@ -63,6 +68,29 @@ classification to agent trajectories. The neighbors are executions, the
 labeling oracle is environment replay, and the explanation is a minimal
 counterfactual repair with measured evidence.
 
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[node distance=8mm,
+  box/.style={draw=#1!70, fill=#1!7, line width=0.8pt, rounded corners=2mm, align=center, font=\small, text=black!85, inner sep=5pt, minimum width=27mm, minimum height=16mm},
+  arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, color=cGrey, shorten >=2pt, shorten <=2pt},
+  chip/.style={draw=cGrey!50, fill=white, rounded corners=1mm, font=\scriptsize, text=black!70, inner sep=3pt}]
+\node[box=cRed] (fail) {\textbf{Failed trajectory}\\\scriptsize step 3: modify address\\\scriptsize zip = 17601};
+\node[box=cBlue, right=of fail] (edit) {\textbf{Neighborhood edits}\\\scriptsize one argument at a time\\\scriptsize zip $\in$ \{17602, 17603, \dots\}};
+\node[box=cBlue, right=of edit] (replay) {\textbf{Replay}\\\scriptsize fresh environment\\\scriptsize final state checked};
+\node[box=cGreen, right=of replay] (flip) {\textbf{Flip found}\\\scriptsize zip 17601 $\rightarrow$ 17602\\\scriptsize failure $\rightarrow$ success};
+\draw[arr] (fail) -- (edit);
+\draw[arr] (edit) -- (replay);
+\draw[arr] (replay) -- (flip);
+\node[chip, below=4mm of fail] {outcome: fail};
+\node[chip, below=4mm of edit] {delete, replace, insert};
+\node[chip, below=4mm of replay] {measured, not judged};
+\node[chip, below=4mm of flip] {step, edit, evidence};
+\end{tikzpicture}
+\caption{Trajectory neighborhood boundary explanation for a failed LLM agent execution.}
+\label{fig:overview}
+\end{figure}
+
 The contributions are as follows. First, we formulate trajectory
 neighborhood boundary explanation, with an explanation packet that oversight
 can verify by replaying one edited execution. Second, we introduce source
@@ -95,6 +123,17 @@ the next step. A rubric can say that state tracking broke down, but it does
 not identify the smallest change that would have flipped the outcome. We
 search for that boundary directly by replay.
 
+
+Classical local explanation methods define the starting point. LIME fits a
+local surrogate around one prediction \citep{ribeiro2016lime}, SHAP assigns
+additive feature credit \citep{lundberg2017shap}, and Anchors search for a
+sufficient rule that holds locally \citep{ribeiro2018anchors}. Surveys of the
+field organize these methods by model access, explanation form, and scope
+\citep{guidotti2018survey}. All of them explain a mapping from inputs to one
+output. An agent trajectory has no single input vector, and its outcome is
+produced by a sequence of state changing tool calls, so the explanation unit
+has to move from features to steps.
+
 \subsection{Counterfactual validation of explanations}
 A second line of work tests explanations by intervention rather than by
 plausibility. CHIVE discovers unexpected model behaviors and investigates
@@ -112,6 +151,19 @@ simulated what if queries. We generate a neighborhood of executable
 trajectory edits, replay each edit in the environment, and report the
 measured flip boundary.
 
+
+Counterfactual explanation supplies the repair oriented half of our framing.
+Wachter et al.\\ argue that an explanation should state what would have to
+change for a different decision \citep{wachter2017counterfactual}, and DiCE
+generates diverse counterfactuals that trade proximity against feasibility
+\citep{mothilal2020dice}. In reinforcement learning, counterfactual
+explanations search for alternative action sequences that improve return
+while staying close to the original sequence
+\citep{dong2025counterfactual}. We keep the proximity and feasibility
+concerns, but the counterfactual object is a tool call argument inside a
+recorded execution, and feasibility is checked by replay rather than by a
+learned model.
+
 \subsection{Locating agent failure}
 Benchmarks such as $\tau$-bench grade the final database state after a tool
 using conversation, which gives a strict outcome signal but no localization
@@ -122,6 +174,24 @@ the agent \citep{sherawat2026probing}. These results leave an open practical
 question for oversight and debugging. Given one failed run, which step should
 a human inspect first, and what would have had to be different there? A
 boundary explanation answers both parts with evidence from replay.
+
+
+Failure attribution benchmarks now measure how hard step localization is.
+Who\&When annotates 184 failed multi agent logs and finds that the best
+judge method names the responsible agent far more often than the decisive
+step, at 53.5 percent against 14.2 percent \citep{zhang2025whowhen}. MAST
+builds a taxonomy of 14 failure modes from more than 1600 annotated traces
+\citep{cemri2025mast}. AgentRx synthesizes trajectory constraints and uses
+the violation log to localize the first unrecoverable step
+\citep{barke2026agentrx}. These methods read the trace and judge it. Our
+search instead executes edits, so a reported boundary step comes with a
+repair that demonstrably flips the outcome in the same environment.
+Agent benchmarks with executable environments make that possible. ReAct
+agents interleave reasoning and tool use \citep{yao2023react}, Reflexion
+agents retry with verbal feedback \citep{shinn2023reflexion}, and suites
+such as AgentBench and WebArena grade agents by environment state
+\citep{liu2024agentbench,zhou2024webarena}. Wherever the environment can be
+reset and replayed, neighborhood boundary search applies.
 
 \subsection{Generated neighborhoods and local boundaries}
 Our method builds on generated neighborhood explanation for black box models.
@@ -150,8 +220,7 @@ Simulation explanation & trajectory & simulated runs & partly & suggested \\
 Ours & trajectory & measured replay & yes & measured flip \\
 \bottomrule
 \end{tabular}
-\caption{Summary of explanation approaches for agent failures. Ours is the
-only one whose repair claim is verified by replaying the edited execution.}
+\caption{Explanation approaches for agent failures compared by evidence type and repair verification.}
 \label{tab:summary}
 \end{table}
 
@@ -160,24 +229,23 @@ only one whose repair claim is verified by replaying the edited execution.}
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[node distance=7mm, box/.style={draw, rounded corners, align=center, font=\small, inner sep=4pt}, arr/.style={-{Stealth}, thick}]
-\node[box] (fail) {Failed\\trajectory};
-\node[box, right=of fail] (cand) {Candidate generation\\observations, instruction,\\schema priors, lookups};
-\node[box, right=of cand] (edit) {Neighborhood edits\\one step at a time,\\round robin scheduling};
-\node[box, below=of edit] (replay) {Replay in\\environment};
-\node[box, left=of replay] (flip) {Outcome\\flips?};
-\node[box, left=of flip] (packet) {Explanation packet\\step, edit,\\replay evidence};
+\begin{tikzpicture}[node distance=8mm,
+  box/.style={draw=#1!70, fill=#1!7, line width=0.8pt, rounded corners=2mm, align=center, font=\small, text=black!85, inner sep=5pt, minimum width=30mm, minimum height=17mm},
+  arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, color=cGrey, shorten >=2pt, shorten <=2pt}]
+\node[box=cRed] (fail) {\textbf{Failed trajectory}\\\scriptsize tool calls, arguments,\\\scriptsize observations, outcome};
+\node[box=cBlue, right=of fail] (cand) {\textbf{Candidate values}\\\scriptsize observations, instruction,\\\scriptsize schema priors, lookups};
+\node[box=cBlue, right=of cand] (edit) {\textbf{Neighborhood edits}\\\scriptsize round robin scheduling,\\\scriptsize per argument caps};
+\node[box=cBlue, below=of edit] (replay) {\textbf{Replay}\\\scriptsize fresh environment,\\\scriptsize outcome check};
+\node[box=cGrey, left=of replay] (flip) {\textbf{Flips?}\\\scriptsize smallest reliable\\\scriptsize flipping edit};
+\node[box=cGreen, left=of flip] (packet) {\textbf{Explanation packet}\\\scriptsize boundary step, edit,\\\scriptsize replay evidence};
 \draw[arr] (fail) -- (cand);
 \draw[arr] (cand) -- (edit);
 \draw[arr] (edit) -- (replay);
 \draw[arr] (replay) -- (flip);
-\draw[arr] (flip) -- node[above, font=\small]{yes} (packet);
-\draw[arr] (flip.north) |- node[right, font=\small]{no, expand neighborhood} (edit.east);
+\draw[arr] (flip) -- node[above, font=\small\bfseries, color=cGreen]{yes} (packet);
+\node[below=2mm of flip, font=\small, color=cGrey] {no: expand neighborhood, retry};
 \end{tikzpicture}
-\caption{Workflow. A failed trajectory is edited one step at a time, each
-edit is replayed, and the smallest flipping edit becomes the explanation.
-When no edit flips, the neighborhood expands before two edit combinations
-are considered.}
+\caption{Candidate generation, neighborhood editing, and replay based flip search for one failed trajectory.}
 \label{fig:workflow}
 \end{figure}
 
@@ -234,7 +302,7 @@ parallelize directly.
 
 
 \begin{algorithm}[t]
-\caption{Trajectory neighborhood boundary explanation}
+\caption{Neighborhood boundary search for the smallest flipping edit of a failed trajectory.}
 \label{alg:main}
 \begin{algorithmic}[1]
 \Require failed trajectory $\tau$, environment replay, outcome check $y$, edit budget $B$
@@ -320,9 +388,7 @@ Entity aware ranking, scaled & 51 & 0.80 & 160 \\
 Random step baseline & 26 & 0.29 & 0 \\
 \bottomrule
 \end{tabular}
-\caption{Injected failure localization on retail and airline tasks. Each row
-adds one component. The second row alone does not help because the edit
-budget is spent on early arguments before the corrupted argument is reached.}
+\caption{Injected failure localization on retail and airline tasks as candidate sources and edit scheduling improve.}
 \label{tab:pilot}
 \end{table}
 
@@ -446,6 +512,17 @@ plausibility remains part of the explanation quality. Replay cost grows with
 trajectory length and argument count. Screening candidates before full
 replay, and caching environment states, are the natural cost controls.
 
+
+\section{Data and Code Availability}
+Experiments use the retail and airline domains of the public $\tau$-bench
+benchmark \citep{yao2024taubench}, in its current maintained release. No new
+dataset is introduced. Injected failures, natural failure trajectories from
+the local model study, and all explanation search results are generated by
+our experiment scripts from the benchmark tasks. Code for candidate
+generation, neighborhood editing, replay search, and every experiment in
+this paper is available at
+\url{https://github.com/RamboRick/trajectory-neighborhood-boundary}.
+
 \section{Conclusion}
 
 A failed agent trajectory contains its own explanation, if we can search the
@@ -457,7 +534,9 @@ from every source an auditor can access, and fails in instructive ways when
 it does not. The next step is natural failures, where the boundary is not
 planted and the explanation has to earn its keep.
 
-\bibliographystyle{plainnat}
+\renewcommand{\bibname}{References}
+\renewcommand{\refname}{References}
+\bibliographystyle{splncs04}
 \bibliography{references}
 
 \end{document}
