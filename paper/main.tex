@@ -90,7 +90,7 @@ counterfactual repair with measured evidence.
   box/.style={draw=#1!70, fill=#1!7, line width=0.8pt, rounded corners=2mm, align=center, font=\small, text=black!85, inner sep=5pt, minimum width=27mm, minimum height=16mm},
   arr/.style={-{Stealth[length=2.5mm]}, line width=1pt, color=cGrey, shorten >=2pt, shorten <=2pt},
   chip/.style={draw=cGrey!50, fill=white, rounded corners=1mm, font=\scriptsize, text=black!70, inner sep=3pt}]
-\node[box=cRed] (fail) {\textbf{Failed trajectory}\\\scriptsize step 3: modify address\\\scriptsize zip = 17601};
+\node[box=cRed] (fail) {\textbf{Failed trajectory}\\\scriptsize modify address\\\scriptsize zip = 17601};
 \node[box=cBlue, right=of fail] (edit) {\textbf{Neighborhood edits}\\\scriptsize one argument at a time\\\scriptsize zip $\in$ \{17602, 17603, \dots\}};
 \node[box=cBlue, right=of edit] (replay) {\textbf{Replay}\\\scriptsize fresh environment\\\scriptsize final state checked};
 \node[box=cGreen, right=of replay] (flip) {\textbf{Flip found}\\\scriptsize zip 17601 $\rightarrow$ 17602\\\scriptsize failure $\rightarrow$ success};
@@ -320,14 +320,15 @@ calls $a_i$ and observations $o_i$ produced by an agent in an environment.
 Each tool call has a tool name and a set of arguments. The environment
 provides an outcome function $y(\tau) \in \{0, 1\}$ that labels a replayed
 trajectory as success or failure. In our benchmark setting the outcome is a
-database state check. The agent trajectory of interest has failed, so
+database state check, as in $\tau$-bench \citep{yao2024taubench}. The agent trajectory of interest has failed, so
 $y(\tau) = 0$. Our goal is an explanation that names the step responsible
 for the failure and the smallest change at that step that would have flipped
 the outcome.
 
 \subsection{Trajectory neighborhood}
-We generate a neighborhood $\mathcal{N}(\tau)$ of nearby executions with
-single edit operators. An edit either deletes one step, or replaces one
+Following generated neighborhood explanation
+\citep{zeng2021verbatim,guidotti2018lore}, we generate a neighborhood
+$\mathcal{N}(\tau)$ of nearby executions with single edit operators. An edit either deletes one step, or replaces one
 argument value, including one element of a list argument, with a candidate
 value of the same type. Single edits keep the explanation minimal and make
 the boundary readable. A step is on the boundary when at least one single
@@ -462,7 +463,8 @@ Random step baseline & 26 & 0.29 & 0 \\
 \end{table}
 
 \subsection{Where the innovation sits}
-The neighborhood idea itself is inherited. The new part is what a neighbor
+The neighborhood idea itself is inherited from generated neighborhood
+boundary identification \citep{zeng2021verbatim}. The new part is what a neighbor
 is when the object is an execution. Three choices carry the method. First,
 candidate generation is source aware. A correct repair value can live in an
 observation, in the user instruction, in a schema prior, or behind a read
@@ -482,7 +484,8 @@ explanation.
 
 
 \subsection{A worked example}
-One retail failure shows the packet in concrete form. The agent modified a
+One retail failure from $\tau$-bench \citep{yao2024taubench} shows the
+packet in concrete form. The agent modified a
 pending order address but wrote the wrong zip code, so the final database
 state missed the gold state. The neighborhood search tried single edits at
 every step. Deleting steps never flipped the outcome. Replacing the zip
@@ -497,26 +500,34 @@ agent should have made.
 
 \subsection{Natural failures from a small local model}
 We also collect natural failures from a small local agent,
-Qwen2.5-1.5B-Instruct run through llama.cpp in solo mode, where the agent
-receives the user request directly and acts through retail tools. On 10
+Qwen2.5-1.5B-Instruct \citep{yang2025qwen25} run through llama.cpp in solo
+mode, where the agent receives the user request directly and acts through
+the retail tools of $\tau$-bench \citep{yao2024taubench}. On 10
 tasks the agent succeeds on 2, both of which require no database change, and
 fails on 8. The failures are not wrong argument failures. Three stop after
 authentication and never attempt the requested change. Four loop on an
 irrelevant tool until the call cap. One produces unparseable calls. Our
 single edit neighborhood finds no flipping edit in any of the 8, which is
 the correct measurement: no single argument change repairs a trajectory
-that never made the required call. Omission failures need insertion edits,
-adding a missing state changing call, which we add to the operator set as
-the next step. The contrast with the injected study is the point. When the
+that never made the required call. Omission is a recognized failure mode
+in agent taxonomies \citep{cemri2025mast}, and omission failures need
+insertion edits, adding a missing state changing call, which we add to the
+operator set as the next step. The contrast with the injected study is the point. When the
 failure is a wrong value at one step, the boundary is findable and the
 repair is measured. When the failure is a missing step, the neighborhood
 must grow by insertion before a flip exists.
 
 
 \subsection{Insertion edits for omission failures}
-The local model failures motivate an insertion operator. We test it in
-controlled form by deleting one state changing step from a gold retail
-trajectory, then searching single inserted calls. Every state changing tool
+The local model failures motivate an insertion operator. Insertion is also
+the repair move in intervened partial replay, where a separate agent
+inserts one instruction near the failure onset
+\citep{modasiya2026partialreplay}. Our insertion is different in kind: a
+structured tool call whose arguments come from the ranked candidate pool,
+searched and verified by replay in the same neighborhood framework. We
+test it in controlled form by deleting one state changing step from a gold
+retail trajectory in $\tau$-bench \citep{yao2024taubench}, then searching
+single inserted calls. Every state changing tool
 is a candidate, arguments are filled from the ranked pool, combinations are
 ranked by total candidate rank with a per tool quota, and each inserted
 trajectory is replayed. On 15 omission failures the search finds a flipping
@@ -525,25 +536,31 @@ order id and item list. Exchange and address modifications, which need
 several coordinated argument values, are not repaired by one ranked
 combination within the budget. Insertion therefore extends the neighborhood
 in the right direction and also shows its limit: omission repair is a
-combinatorial argument problem, not only a missing tool problem.
+combinatorial argument problem, not only a missing tool problem, which is
+also why repair oriented methods lean on a language model to propose the
+missing content \citep{bonagiri2026causalflow}.
 
 \subsection{Planned evaluation}
 The full evaluation uses natural failures from a language model agent on the
 same domains, with the injected failure study as the controlled companion.
 Baselines are a random step, the last state changing step, an LLM judge that
 reads the trace, and a trace rubric localizer in the style of
-\citet{chaduvula2026features}. Metrics are localization accuracy against
+\citep{chaduvula2026features}. Metrics are localization accuracy against
 annotated failure steps, flip found rate, mean flip set size, edit
 minimality measured by candidate rank of the flipping edit, replay cost per
 explanation, and counterfactual simulatability: whether the packet predicts
-outcomes on held out edits, following \citet{karvonen2026chive}. Ablations
+outcomes on held out edits, following \citep{karvonen2026chive}. Ablations
 remove one candidate source at a time, replace round robin scheduling with
 sequential scheduling, and replace source aware ranking with format ranking,
 which Table~\ref{tab:pilot} already previews.
 
 
 \subsection{Cost and complexity}
-The replay count is bounded by the product of trajectory length and the per
+Replay cost is the known bottleneck of intervention based attribution, and
+recent work budgets it explicitly, with bounded estimators
+\citep{shah2026car} and graph constraints that cut replay calls
+\citep{li2026gcjr}. Our control is the neighborhood itself. The replay
+count is bounded by the product of trajectory length and the per
 step edit budget, and each replay costs one fresh environment construction
 plus one pass over the edited trajectory. In our study that is roughly a
 tenth of a second per replay on commodity hardware, and replays are
@@ -557,9 +574,13 @@ interfaces that must render many failures.
 
 \subsection{Threats to validity}
 Injected failures have planted ground truth, which makes localization
-measurable and also makes the study optimistic. A corrupted argument is a
-clean single step fault, while natural failures mix omission, loops, and
-misunderstanding, as the local model study shows. The database hash outcome
+measurable and also makes the study optimistic. Annotated natural failure
+benchmarks exist \citep{zhang2025whowhen,barke2026agentrx}, but their step
+labels are human judgments, so we keep the injected study as the controlled
+measurement and treat natural failures as the harder test. A corrupted
+argument is a clean single step fault, while natural failures mix omission,
+loops, and misunderstanding \citep{cemri2025mast}, as the local model study
+shows. The database hash outcome of $\tau$-bench \citep{yao2024taubench}
 is exact and also narrow. It says nothing about whether the agent
 communicated well, only whether the final state matches. Candidate pools
 draw on the user instruction and lookup tools, which an auditor in a
@@ -567,19 +588,36 @@ deployed system may or may not be allowed to query. We treat that access as
 part of the method statement rather than assuming it silently. Finally, a
 flipping edit proves a repair exists in the neighborhood. It does not prove
 the agent could have found that repair from its own information at that
-step, and packets should be read with that distinction in mind.
+step, a distinction that also separates explanation from repair oriented
+counterfactual methods \citep{bonagiri2026causalflow,ma2026dover}, and
+packets should be read with that distinction in mind.
 
-\section{Limitations}
+\section{Limitations and Next Steps}
 
 The method needs replay access to the environment, or a faithful simulator,
 and an outcome check that can label edited executions. In stochastic
 environments a single replay is weak evidence, so flips need repeated
-verification and a reliability threshold. Single edits cannot express
-failures that need two coordinated changes, and some flipping edits may be
+verification and a reliability threshold, as in distributional replay
+attribution \citep{shah2026car}. Single edits cannot express
+failures that need two coordinated changes, which joint repair search
+treats explicitly \citep{li2026gcjr}, and some flipping edits may be
 valid executions that no reasonable agent would produce, so candidate
 plausibility remains part of the explanation quality. Replay cost grows with
 trajectory length and argument count. Screening candidates before full
 replay, and caching environment states, are the natural cost controls.
+
+These limits define the next steps. First, collect natural failures at
+larger scale from a stronger agent and measure localization against
+annotated steps \citep{zhang2025whowhen,barke2026agentrx}, with an LLM judge
+and a trace rubric as baselines. Second, extend the neighborhood in the
+order the failures demand: stronger insertion search for omission, then
+two edit combinations for coordinated faults, keeping minimality by
+construction. Third, add repeated flip verification with a reported flip
+rate for stochastic environments \citep{shah2026car}. Fourth, test whether
+reviewers actually debug faster with a packet than with a judged account,
+and whether the packet predicts outcomes on held out edits
+\citep{karvonen2026chive}. Each step keeps the same standard: an
+explanation claim should be checkable by replay.
 
 
 \section{Data and Code Availability}
@@ -602,7 +640,26 @@ Trajectory neighborhood boundary explanation turns that search into a
 verifiable packet: the step, the edit, and the replay evidence. Our
 preliminary study shows the search works when candidate generation draws
 from every source an auditor can access, and fails in instructive ways when
-it does not. The next step is natural failures, where the boundary is not
+it does not.
+
+The innovation is what makes this search practical. Source aware candidate
+generation finds repair values where they actually live, in observations,
+the user instruction, schema priors, and read only lookups, and budget
+aware scheduling spends a fixed replay budget across arguments instead of
+down the first argument list. Together they move localization from below
+the random baseline to 79 percent on the full eligible task set, at about
+150 replays per failure. The impact is a different kind of explanation for
+agent oversight. Instead of a judged account that a reviewer must trust,
+the packet is a measured claim that one replay can check, which makes it
+usable for debugging a single failure, for deciding where monitoring
+should look closer, and for building regression tests from real failures.
+Because the method is released as a framework with a small API, the same
+boundary search can be attached to any environment that supports replay,
+without changing the agent itself. It also extends generated neighborhood
+explanation \citep{zeng2021verbatim} from static classification to agent
+trajectories, where the
+neighbors are executions and the labels come from the environment. The
+next step is natural failures at larger scale, where the boundary is not
 planted and the explanation has to earn its keep.
 
 \renewcommand{\bibname}{References}
