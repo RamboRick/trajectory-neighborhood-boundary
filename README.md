@@ -1,80 +1,143 @@
-# XAI 新项目：轨迹邻域边界解释
+# Where the Trajectory Flips: Neighborhood Boundary Explanations for LLM Agent Failures
 
-工作标题：Where the Trajectory Flips: Neighborhood Boundary Explanations for LLM Agent Failures
+Code and paper source for trajectory neighborhood boundary explanations of
+LLM agent failures, by Fanghao Song and Chang Liu (Ohio University).
 
-## 一句话
+## Summary
 
-给定一条失败的 agent trajectory，生成邻域轨迹（改工具参数、换 observation、删一步），
-在环境里 replay，找到最小的、能把失败翻成成功的编辑。那一步、那个参数、那个翻转点，就是解释。
+When an LLM agent fails a task, people usually ask a judge model which step
+went wrong. That answer is a guess, and it is hard to verify. This project
+takes a different route. Given a failed trajectory, it builds a neighborhood
+of nearby trajectories by editing one step at a time, replays each edit in
+the environment, and reports the smallest edit that flips the failure to
+success. That step, that argument, and that flip point are the explanation.
+Anyone can check the claim with one replay.
 
-## 为什么是这个
+## Method
 
-- 接他 PhD 的 generated neighborhood + verbatim boundary identification（CD-MAKE 2021，Zeng et al.），
-  从静态分类搬到 agent 轨迹。
-- 接现在 Meta agent safeguards 的工作：失败定位和最小修复正是 oversight 需要的。
-- 领域风向已验证：Chaduvula et al. 2026（attribution 定位不了轨迹失败）、
-  CHIVE 2026（反事实实验验证解释）、AXIS AAMAS 2026（反事实模拟解释多 agent）。
+The framework has four modules, and each one can be swapped out:
 
-## 实验计划
+1. **Candidate generator.** Collects replacement values from four sources
+   that an auditor can actually access: earlier observations, the user
+   instruction, schema priors, and read only lookups keyed by identifiers
+   already in the trace. No LLM proposes repairs, and no oracle is used.
+2. **Edit scheduler.** Builds single step edits (replace one argument value,
+   or delete one step) and tries them round robin across argument slots, so
+   one argument cannot eat the whole replay budget.
+3. **Replay engine.** Runs each edited trajectory through an environment
+   adapter and records whether the outcome flips.
+4. **Boundary identifier.** Picks the smallest flipping edit and returns an
+   explanation packet: the boundary step, the edited argument, the original
+   and replacement values, the number of replays used, and a plain summary.
 
-### Pilot 0（已跑，2026-12-28）
-合成环境，6 步轨迹，植入一个决定成败的临界步和阈值，300 条失败轨迹。
-邻域扫描加 replay 验证，定位准确率 1.00，random 0.19，last step 0.15，
-most extreme 0.09；边界误差均值 0.026；每条解释平均 132 次 replay。
-教训：先粗筛再重复验证，比每个候选都重复 5 次省约 4 倍 replay。
-注意：这是管线 sanity check，不是论文结果，植入结构太干净所以满分。
+The input is a failed structured trajectory plus the user instruction and an
+adapter with a `replay(actions)` method. An optional `lookup(identifier)`
+method lets the candidate generator pull in related records. The middle of
+the pipeline is fully automatic and needs no LLM calls. The method needs
+structured tool calls, a resettable environment, and an outcome that can be
+checked automatically.
 
-### Pilot 1（进行中，2026-12-28 定 tau-bench）
-注意：原 tau-bench 仓库任务已过时，改用 tau2-bench 仓库最新版（tau3，commit 9daa383，
-2026-12-18），vendor/tau2-bench，venv 在 .venv（proxy 环境变量要 unset 才能 import）。
-- Pilot 1a（无 LLM，已跑四版）：gold 轨迹注入一步参数错误，邻域编辑 replay
-  找翻转步，DB hash 判分。代码 experiments/pilot_tau2.py。
-  v1 定位 16%（候选只按格式排）；v2 16%（observation 是 pydantic 对象没解析，
-  正确值不在池里）；v3 61.5%（解析加轮转截断）；v4 80.8%（候选来源扩到
-  observation、用户指令 token、schema 先验、只读 lookup 工具），random 基线 29%，
-  平均每条解释 135 次编辑 replay。剩余失败全是正确值在池里但排名太低
-  （state/city 来自用户指令、new_item_ids 排名 12 到 51）。
-  结果文件 experiments/pilot_tau2_results_v1 到 v3.json 和 pilot_tau2_results.json（v4）。
-  注意：注入失败不是自然失败，数字只证明管线和候选生成方向。
-- Pilot 1b（待模型）：真实 LLM agent 收自然失败轨迹。机器上无 API key，
-  需他定模型和 key，或开源模型本地跑（7GB 内存，只能小模型）。
-GitHub：RamboRick 已授权 Muse 连接，repo 选择待他完成，之后代码推 private repo。
+## Quickstart
 
-### 正式实验
-- 指标：失败定位准确率、边界误差、编辑最小性、replay 成本、
-  counterfactual simulatability（解释能不能预测 held out 编辑的结果，借 CHIVE 口径）。
-- Ablation：编辑算子种类、邻域大小、粗筛策略、模型大小。
-- 对比：attribution、trace rubric、LLM judge、AXIS 式模拟解释。
-
-## 待定
-
-- Benchmark 选型和模型选型（开源模型本地跑还是 API）。
-- 目标会议和截稿（等 pilot 1 有数再定，不先承诺）。
-- 作者名单（新项目默认他一人，co-author 后议）。
-
-## 文件
-
-- paper/main.tex：论文骨架，related work 已写第一版。
-- paper/references.bib：8 条已核实引用。
-- experiments/pilot_synthetic.py：pilot 0 代码和结果 json。
-
-## Framework API
-
-The method is packaged as the `tnb` framework. Plug in any environment
-that can replay a trajectory and label the outcome:
+The `tnb` package is the framework API. This toy example succeeds only when
+the address zip code is 17602, and the failed trajectory used 17601:
 
 ```python
 from tnb import Explainer, Step
 
-class MyEnv:
-    def replay(self, actions):   # actions: list of (tool, arguments)
-        ...                      # return True when the run succeeds
-    def lookup(self, identifier):  # optional, read only
-        ...
 
-packet = Explainer(MyEnv()).explain(failed_steps, instruction)
+class ToyEnv:
+    """Succeeds only when the address zip is 17602."""
+    def replay(self, actions):
+        return any(a[0] == "modify_address" and a[1].get("zip") == "17602"
+                   for a in actions)
+
+
+failed = [
+    Step("find_user", {"user_id": "u1"}, {"name": "Gab", "zip": "17602"}),
+    Step("modify_address", {"user_id": "u1", "zip": "17601"}, {"ok": True}),
+]
+packet = Explainer(ToyEnv()).explain(failed, "change my zip to 17602")
 print(packet.summary())
 ```
 
-Modules: `CandidateGenerator`, `EditScheduler`, `ReplayEngine`,
-`Explainer`. Runnable example: `examples/quickstart.py`.
+Run it with:
+
+```bash
+python3 examples/quickstart.py
+```
+
+It prints which step sits on the boundary, the replacement value that flips
+the outcome, and how many replays the search used. To explain failures from
+your own agent, replace `ToyEnv` with an adapter for your environment. The
+adapter needs one method, `replay(actions)`, where `actions` is a list of
+`(tool_name, arguments)` pairs, returning `True` when the task succeeds.
+
+## Results
+
+On 57 injected failures covering every eligible retail and airline task in
+the public tau-bench family (tau2-bench), the method localizes the faulty
+step with **79% accuracy**, which is **2.7 times the random baseline**, at a
+cost of about **159 replays per failure**. Eligibility means gold
+trajectories of 2 to 8 steps, no initial state, and at least one tool that
+changes the database, which leaves 46 retail tasks and 11 airline tasks, with
+one injected failure per task. A failure is injected by corrupting one
+argument of a mutating step with a plausible wrong value, and success means
+the final database state matches the gold state.
+
+Two honest limits show up in the experiments. First, when the correct value
+never enters the candidate pool, or sits past the edit budget, the search
+misses. Second, omission failures, where the agent never made the needed
+call, need insertion edits. Insertion works for some retail return tasks but
+is a harder combinatorial problem, and the paper reports it as such.
+
+## Repository layout
+
+- `tnb/` the framework package (`Explainer`, `Step`, `Edit`,
+  `CandidateGenerator`, `EditScheduler`, `ReplayEngine`,
+  `ExplanationPacket`)
+- `examples/quickstart.py` the toy example above
+- `experiments/` pilot scripts and result files
+  - `pilot_synthetic.py` synthetic sanity check, not a paper result
+  - `pilot_tau2.py` injected failure localization on tau2-bench
+  - `pilot_local_agent.py` and `explain_local_agent.py` natural failures
+    from a small local model
+  - `pilot_insertion.py` insertion edits for omission failures
+  - `agent_harness.py` solo agent runner used to collect trajectories
+- `paper/` LaTeX source (`main.tex`, `references.bib`)
+
+## Reproducing the experiments
+
+The tau2-bench experiments need a local checkout of tau2-bench under
+`vendor/tau2-bench` (not included in this repository) and its Python
+dependencies. With that in place:
+
+```bash
+PYTHONPATH=vendor/tau2-bench/src MAX_TASKS_PER_DOMAIN=200 \
+  python3 experiments/pilot_tau2.py
+```
+
+`MAX_TASKS_PER_DOMAIN=200` runs every eligible task and reproduces the
+57 failure headline result. Smaller values run a subset. Result files land
+next to the scripts as JSON. The local model experiments use a small
+quantized Qwen2.5 model file under `models/` (not included) through
+llama-cpp-python, on CPU.
+
+## Citation
+
+If you use this code, please cite the paper. Citation details will be added
+here once the venue is final:
+
+```bibtex
+@misc{song2026trajectoryflips,
+  author = {Song, Fanghao and Liu, Chang},
+  title  = {Where the Trajectory Flips: Neighborhood Boundary
+            Explanations for {LLM} Agent Failures},
+  year   = {2026},
+  note   = {Manuscript in preparation}
+}
+```
+
+## License
+
+MIT. See [LICENSE](LICENSE).
