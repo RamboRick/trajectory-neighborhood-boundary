@@ -14,7 +14,7 @@
 \usepackage{algpseudocode}
 
 \title{Where the Trajectory Flips: Neighborhood Boundary Explanations for LLM Agent Failures}
-\author{Fanghao Song}
+\author{Fanghao Song \and Chang Liu}
 \institute{Ohio University}
 
 
@@ -38,7 +38,7 @@ failure to success identifies the boundary step, and the edited argument
 with its original and replacement values forms the explanation, which one
 replay can verify. On 57 injected failures covering every eligible retail and airline
 task in $\tau$-bench, the method localizes the failing step with 79\%
-accuracy, compared with a 29\% random baseline, using about 150 replays
+accuracy, 2.7 times the random baseline, using about 150 replays
 per failure. A study with a small local model shows where the method
 stops. Failures caused by a missing action need insertion edits, which
 repair some cases but remain a harder combinatorial search. The approach
@@ -208,6 +208,42 @@ such as AgentBench and WebArena grade agents by environment state
 \citep{liu2024agentbench,zhou2024webarena}. Wherever the environment can be
 reset and replayed, neighborhood boundary search applies.
 
+\subsection{Intervention and replay based attribution}
+The closest work also intervenes on a failed execution instead of only
+reading its log. DoVer generates failure hypotheses for multi agent systems,
+then verifies them by editing messages or plans and resuming execution
+\citep{ma2026dover}. CausalFlow prompts a language model for correction
+proposals at each step, re-executes downstream computation, and turns
+successful repairs into contrastive supervision pairs
+\citep{bonagiri2026causalflow}. Causal Agent Replay resamples a step under
+the same stochastic policy and measures how the outcome distribution shifts,
+with a Shapley estimator for interacting steps \citep{shah2026car}.
+Graph constrained joint replay recovers minimal repair families in multi
+agent message graphs, replacing selected messages with paired clean
+counterparts and verifying each family by replay \citep{li2026gcjr}. Two
+further neighbors mark the edges of this space. VERDICT scores logged
+actions with a structural causal model extracted from the execution
+protocol, without executing any alternate action \citep{zhao2026verdict}.
+Intervened partial replay uses a separate agent to insert one instruction
+near the failure onset and reruns the conversation from there, aiming at
+repair rather than explanation \citep{modasiya2026partialreplay}.
+
+Our difference is where the candidate edits come from and what the output
+is. No language model proposes our repairs, no clean counterpart is
+supplied, and the policy is not resampled. The neighborhood is generated
+before the search from values an auditor can already access, observations,
+the user instruction, schema priors, and read only lookups, and each
+neighbor is a structured edit to one tool call argument, one deleted step,
+or one inserted call in an executable environment. The output is not a
+responsibility score, a repair family, or training supervision. It is a
+boundary explanation packet that names the step, the argument, the
+original and replacement values, and the replay evidence, together with
+the candidate ranking and budget aware scheduling that make the search
+reach the flipping edit within a fixed replay budget. Intervention and
+replay are therefore shared ground with prior work. The contribution here
+is the generated neighborhood over tool arguments and the measured
+boundary it identifies.
+
 \subsection{Generated neighborhoods and local boundaries}
 Our method builds on generated neighborhood explanation for black box models.
 Zeng et al.\ generate plausible neighbors around an instance, classify the
@@ -232,6 +268,7 @@ Feature attribution & prediction & scores & no & no \\
 Trace rubric & trajectory & judged labels & partly & no \\
 LLM judge & trajectory & judged text & partly & suggested \\
 Simulation explanation & trajectory & simulated runs & partly & suggested \\
+Intervention debugging & trajectory & executed edits & yes & yes \\
 Ours & trajectory & measured replay & yes & measured flip \\
 \bottomrule
 \end{tabular}
