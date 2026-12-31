@@ -4,6 +4,7 @@
 \usepackage{amsmath}
 \usepackage{amssymb}
 \usepackage[numbers]{natbib}
+\usepackage{graphicx}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,shadows.blur}
 \usepackage{xcolor}
@@ -17,6 +18,28 @@
 \definecolor{vGreen}{HTML}{1E9E6A}
 \definecolor{vNavy}{HTML}{1B3A5C}
 \definecolor{vBg}{HTML}{F2F7FA}
+% Lucide icons (lucide.dev, ISC license), rendered as PNG files in figures/icons.
+\newcommand{\luccolorvRed}{red}
+\newcommand{\luccolorvTeal}{teal}
+\newcommand{\luccolorvOrange}{orange}
+\newcommand{\luccolorvGreen}{green}
+\newcommand{\luciconfile}[2]{\raisebox{-2.6mm}{\includegraphics[height=7mm]{figures/icons/#2-\csname luccolor#1\endcsname.png}}}
+\newcommand{\lucBot}[1]{\luciconfile{#1}{bot}}
+\newcommand{\lucX}[1]{\luciconfile{#1}{x}}
+\newcommand{\lucCheck}[1]{\luciconfile{#1}{check}}
+\newcommand{\lucRefresh}[1]{\luciconfile{#1}{refresh-cw}}
+\newcommand{\lucPencil}[1]{\luciconfile{#1}{pencil}}
+\newcommand{\lucFileText}[1]{\luciconfile{#1}{file-text}}
+\newcommand{\lucFolder}[1]{\luciconfile{#1}{folder}}
+\newcommand{\lucShield}[1]{\luciconfile{#1}{shield}}
+\newcommand{\lucSearch}[1]{\luciconfile{#1}{search}}
+\newcommand{\lucScale}[1]{\luciconfile{#1}{scale}}
+\newcommand{\lucClock}[1]{\luciconfile{#1}{clock}}
+\newcommand{\lucLayers}[1]{\luciconfile{#1}{layers}}
+\newcommand{\lucPlay}[1]{\luciconfile{#1}{play}}
+\newcommand{\lucPackage}[1]{\luciconfile{#1}{package}}
+\newcommand{\lucMessage}[1]{\luciconfile{#1}{message-circle}}
+\newcommand{\lucGauge}[1]{\luciconfile{#1}{gauge}}
 \usepackage{algorithm}
 \usepackage{algpseudocode}
 
@@ -93,22 +116,22 @@ counterfactual repair with measured evidence.
 
 \begin{figure}[t]
 \centering
-\begin{tikzpicture}[node distance=9mm,
-  panel/.style={draw=#1, fill=white, line width=1.1pt, rounded corners=3mm, align=center, font=\small, text=vNavy, inner sep=6pt, minimum width=27mm, minimum height=19mm, blur shadow={shadow blur steps=5, shadow xshift=0.6mm, shadow yshift=-0.6mm, shadow opacity=18}},
+\begin{tikzpicture}[node distance=7mm,
+  panel/.style={draw=#1, fill=white, line width=1.1pt, rounded corners=3mm, align=center, font=\small, text=vNavy, inner sep=5pt, minimum width=25mm, minimum height=19mm, blur shadow={shadow blur steps=5, shadow xshift=0.6mm, shadow yshift=-0.6mm, shadow opacity=18}},
   head/.style={fill=#1, text=white, font=\bfseries\small, rounded corners=1.5mm, inner sep=3pt, minimum width=24mm},
   badge/.style={circle, fill=#1, text=white, font=\bfseries\small, inner sep=2.5pt},
   arr/.style={-{Stealth[length=3mm]}, line width=1.6pt, color=vTeal, shorten >=3pt, shorten <=3pt},
   chip/.style={draw=#1!60, fill=#1!10, rounded corners=2mm, font=\scriptsize\bfseries, text=#1!80!black, inner sep=3.5pt}]
-\node[panel=vRed] (fail) {\scriptsize modify address\\\scriptsize zip = 17601\\[1mm]\scriptsize outcome: fail\\[1mm]{\color{vRed}$\bullet$--$\bullet$--$\times$--$\bullet$}};
+\node[panel=vRed] (fail) {\scriptsize modify address\\\scriptsize zip = 17601\\[1mm]\scriptsize outcome: fail\\[1mm]\lucBot{vRed}\hspace{2mm}\lucX{vRed}};
 \node[head=vRed, above=1mm of fail.north, anchor=south] {Failed trajectory};
 \node[badge=vRed] at (fail.north west) {$\times$};
-\node[panel=vTeal, right=of fail] (edit) {\scriptsize one argument at a time\\\scriptsize zip $\in$ \{17602, 17603, \dots\}\\[1mm]\scriptsize delete, replace, insert\\[1mm]{\color{vTeal}$\square$ $\square$ $\blacksquare$ $\square$}};
+\node[panel=vTeal, right=of fail] (edit) {\scriptsize one argument at a time\\\scriptsize zip $\in$ \{17602, 17603, \dots\}\\[1mm]\scriptsize delete, replace, insert\\[1mm]\lucPencil{vTeal}\hspace{2mm}\lucLayers{vTeal}};
 \node[head=vTeal, above=1mm of edit.north, anchor=south] {Neighborhood edits};
 \node[badge=vTeal] at (edit.north west) {$\pm$};
-\node[panel=vOrange, right=of edit] (replay) {\scriptsize fresh environment\\\scriptsize final state checked\\[1mm]\scriptsize measured, not judged\\[1mm]{\color{vOrange}\Large$\circlearrowright$}};
+\node[panel=vOrange, right=of edit] (replay) {\scriptsize fresh environment\\\scriptsize final state checked\\[1mm]\scriptsize measured, not judged\\[1mm]\lucRefresh{vOrange}\hspace{2mm}\lucPlay{vOrange}};
 \node[head=vOrange, above=1mm of replay.north, anchor=south] {Replay};
 \node[badge=vOrange] at (replay.north west) {$\circlearrowright$};
-\node[panel=vGreen, right=of replay] (flip) {\scriptsize zip 17601 $\rightarrow$ 17602\\\scriptsize failure $\rightarrow$ success\\[1mm]\scriptsize step, edit, evidence\\[1mm]{\color{vGreen}$\bullet$--$\bullet$--$\checkmark$--$\bullet$}};
+\node[panel=vGreen, right=of replay] (flip) {\scriptsize zip 17601 $\rightarrow$ 17602\\\scriptsize failure $\rightarrow$ success\\[1mm]\scriptsize step, edit, evidence\\[1mm]\lucShield{vGreen}\hspace{2mm}\lucCheck{vGreen}};
 \node[head=vGreen, above=1mm of flip.north, anchor=south] {Flip found};
 \node[badge=vGreen] at (flip.north west) {$\checkmark$};
 \draw[arr] (fail) -- (edit);
@@ -313,22 +336,22 @@ changing the rest of the framework. Algorithm~1 gives the full procedure.
   badge/.style={circle, fill=#1, text=white, font=\bfseries\small, inner sep=2.5pt},
   arr/.style={-{Stealth[length=3mm]}, line width=1.6pt, color=vTeal, shorten >=3pt, shorten <=3pt},
   chip/.style={draw=#1!60, fill=#1!10, rounded corners=2mm, font=\scriptsize\bfseries, text=#1!80!black, inner sep=3.5pt}]
-\node[panel=vRed] (fail) {\scriptsize tool calls, arguments,\\\scriptsize observations, outcome\\[1mm]{\color{vRed}$\bullet$--$\bullet$--$\times$--$\bullet$}};
+\node[panel=vRed] (fail) {\scriptsize tool calls, arguments,\\\scriptsize observations, outcome\\[1mm]\lucBot{vRed}\hspace{2mm}\lucX{vRed}};
 \node[head=vRed, above=1mm of fail.north, anchor=south] {Failed trajectory};
 \node[badge=vRed] at (fail.north west) {$\times$};
-\node[panel=vTeal, right=of fail] (cand) {\scriptsize observations, instruction,\\\scriptsize schema priors, lookups\\[1mm]{\color{vTeal}$\equiv$ $\equiv$ $\equiv$}};
+\node[panel=vTeal, right=of fail] (cand) {\scriptsize observations, instruction,\\\scriptsize schema priors, lookups\\[1mm]\lucSearch{vTeal}\hspace{2mm}\lucFolder{vTeal}};
 \node[head=vTeal, above=1mm of cand.north, anchor=south] {Candidate values};
 \node[badge=vTeal] at (cand.north west) {$\equiv$};
-\node[panel=vTeal, right=of cand] (edit) {\scriptsize round robin scheduling,\\\scriptsize per argument caps\\[1mm]{\color{vTeal}$\square$ $\blacksquare$ $\square$ $\square$}};
+\node[panel=vTeal, right=of cand] (edit) {\scriptsize round robin scheduling,\\\scriptsize per argument caps\\[1mm]\lucPencil{vTeal}\hspace{2mm}\lucLayers{vTeal}};
 \node[head=vTeal, above=1mm of edit.north, anchor=south] {Neighborhood edits};
 \node[badge=vTeal] at (edit.north west) {$\pm$};
-\node[panel=vOrange, below=14mm of edit] (replay) {\scriptsize fresh environment,\\\scriptsize outcome check\\[1mm]{\color{vOrange}\Large$\circlearrowright$}};
+\node[panel=vOrange, below=14mm of edit] (replay) {\scriptsize fresh environment,\\\scriptsize outcome check\\[1mm]\lucRefresh{vOrange}\hspace{2mm}\lucPlay{vOrange}};
 \node[head=vOrange, above=1mm of replay.north, anchor=south] {Replay};
 \node[badge=vOrange] at (replay.north west) {$\circlearrowright$};
-\node[panel=vOrange, left=of replay] (flip) {\scriptsize smallest reliable\\\scriptsize flipping edit\\[1mm]{\color{vOrange}$\times$ $\rightarrow$ ? $\rightarrow$ $\checkmark$}};
+\node[panel=vOrange, left=of replay] (flip) {\scriptsize smallest reliable\\\scriptsize flipping edit\\[1mm]\lucScale{vOrange}\hspace{2mm}\lucSearch{vOrange}};
 \node[head=vOrange, above=1mm of flip.north, anchor=south] {Flips?};
 \node[badge=vOrange] at (flip.north west) {?};
-\node[panel=vGreen, left=of flip] (packet) {\scriptsize boundary step, edit,\\\scriptsize replay evidence\\[1mm]{\color{vGreen}$\bullet$--$\checkmark$--$\bullet$}};
+\node[panel=vGreen, left=of flip] (packet) {\scriptsize boundary step, edit,\\\scriptsize replay evidence\\[1mm]\lucPackage{vGreen}\hspace{2mm}\lucCheck{vGreen}};
 \node[head=vGreen, above=1mm of packet.north, anchor=south] {Explanation packet};
 \node[badge=vGreen] at (packet.north west) {$\checkmark$};
 \draw[arr] (fail) -- (cand);
